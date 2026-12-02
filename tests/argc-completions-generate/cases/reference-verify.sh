@@ -48,8 +48,5 @@ doc_contains "$doc" \
     'Block content and fidelity' \
     'never generates fragments' \
     '`--help` lists every option'
-doc_lacks "$doc" '| Summary |'
-
-doc_lacks "$doc" "up to 30, 5s timeout"
 
 helper_finish

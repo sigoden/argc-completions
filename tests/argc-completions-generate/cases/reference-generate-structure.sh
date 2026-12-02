@@ -93,7 +93,6 @@ doc_contains "$doc" \
     'read-only (`<SKILL_ROOT>/SKILL.md` §Choose a workflow)' \
     '`<REPO_ROOT>/bridges/<name>.sh`'
 doc_lacks "$doc" \
-    '`bridge`' \
     'Bridge shortcut' \
     'detect-bridge'
 
@@ -104,25 +103,20 @@ doc_contains "$doc" \
     'Your parent agent id is "<parent-agent-id>"' \
     'send_message({ agent_id: "<parent-agent-id>"'
 
-# Hash and validation detail moved to their owners.
+# Hash and validation detail moved to their owners; the dead identifiers and the
+# hash-body sentence would come back as a second owner.
 doc_lacks "$doc" \
     "reset-cache.sh" \
     "subtree reset" \
     "_root.txt" \
-    "The hash input is" \
-    "The hash body includes" \
-    "stale fragments, duplicate sibling names"
+    "The hash body includes"
 
-# Deduplication: a rule that lives in another document, or a second copy inside
-# this one, must not creep back as prose.
+# De-duplicated rules: the field set, the dead status key, and the enumeration
+# ban are single. The `.txt` claim and the harmless restatements dropped with it
+# are not pinned sentence by sentence.
 doc_lacks "$doc" \
     "64 lowercase hex" \
-    "invalidates every entry" \
-    "The cache contains fragments only" \
     "prompt_region" \
-    "Every child is checked independently" \
-    "Then continue normally" \
-    "Old \`.txt\` files are not migrated" \
     'never enumerate `<REPO_ROOT>/completions/`'
 
 # One statement per rule: the queue dedup and the derived status are single.

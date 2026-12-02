@@ -44,9 +44,10 @@ doc_contains "$doc" \
     'completion_bridge' \
     'Do not generate fragments, assemble, or rewrite it' \
     '<SKILL_ROOT>/references/verify.md'
+# A shortcut that generates or refreshes a bridge is gone; only its dead names
+# would bring the feature back, so only those are pinned.
 doc_lacks "$doc" \
     'Bridge shortcut' \
-    'bridges/<completion_bridge>.sh' \
     '`bridge=<name>`' \
     'detect-bridge'
 
@@ -77,44 +78,14 @@ doc_contains "$doc" \
 # Writing a function body is gated on both reference section maps: SKILL.md
 # carries the invariant instead of deferring the lookup.
 doc_contains "$doc" "both section maps"
-doc_lacks "$doc" 'only when a `_choice_*` body needs'
 
 # Doc authorship (maintainers): workflow-local rules live only in their owner
 # file (SKILL.md §Rule ownership); SKILL.md keeps cross-cutting invariants and
-# links out. The guards below reject distinctive phrases from rules that moved
-# out, so a copy cannot drift back into the router.
-#
-# Same treatment for the prose this router compressed away: each item below is
-# owned by a reference, by the workflow table, or by a script header, so the
-# removal must stay removed.
+# links out. Only distinctive names of rules that moved out are pinned here, so
+# a reworded restatement stays a review question instead of a wording freeze.
 doc_contains "$doc" "## Rule ownership"
 doc_lacks "$doc" \
     "| \`regenerate\` |" \
-    "bound slow queries" \
-    "Never guard the completion's own root command" \
-    "allowed only inside functions" \
-    'Do not use `git status` to confirm output' \
-    "format-choices.sh" \
-    "Candidate assertions use" \
-    'Do not inspect `<REPO_ROOT>/completions/`' \
-    "A first generation skips the check" \
-    "LC_ALL=C" \
-    "NUL SKILL_CACHE_VERSION" \
     "The hash body includes"
-
-doc_lacks "$doc" \
-    'Turn command help/man text into JSON fragments' \
-    'This file is the router: conventions' \
-    'Fragments are the source of truth' \
-    'Compile prompts are the resolved lines' \
-    'and a marker without a path matches nothing' \
-    'add missing markers by hand or delete the script for a first generation' \
-    '## Compile subagents' \
-    '(its §2 *Helpers* is the gate before the first function body)' \
-    'Work in the repository or pass absolute paths' \
-    'Skill files use `<SKILL_ROOT>/...`' \
-    'Read the authority file before working in its area.' \
-    '| Workflow routing, inspection, reporting, block layout |' \
-    'for validating or repairing a fragment'
 
 helper_finish

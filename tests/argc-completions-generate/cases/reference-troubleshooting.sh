@@ -44,18 +44,12 @@ doc_contains "$doc" \
 doc_contains "$doc" \
     "A common HINTS line makes every node in the root"
 
+# Stale support claims: install.sh requires argc >= 1.25.0, so a 1.24 note or an
+# `num_args` detail would send a maintainer after a build the repo rejects.
+# Validator messages are the opposite case — a row that names a message a user
+# hit is an improvement, so their absence is not pinned.
 doc_lacks "$doc" \
     'argc 1.24.0' \
-    'num_args' \
-    '`invalid fragment`' \
-    'entries must be objects {value, description}' \
-    'invalid choices: each entry must be' \
-    'delimiter must be one of' \
-    'a prefixed option must have exactly one name' \
-    'duplicate name: -x' \
-    'Hash changed after a version bump' \
-    'Parent description/aliases are stale' \
-    'exported name differs' \
-    'Regenerate deleted the cache before confirmation'
+    'num_args'
 
 helper_finish

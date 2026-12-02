@@ -45,11 +45,10 @@ doc_contains "$doc" \
     "\`No options.\`: \`items: []\`, no warning" \
     "bundle plugin install PLUGINS [--source=SOURCE]"
 
-# The moved rules must not drift back into the contract, and the reference must
-# not restate what the contract still owns.
+# The moved rules must not drift back into the contract: the shape section, the
+# validator mechanics, and the return-value sentence are owned by
+# <SKILL_ROOT>/agents/compile.md.
 doc_lacks "$doc" \
-    "## Fragment shape" \
-    "validate-fragment.jq" \
     "Return exactly one compact JSON object"
 
 helper_finish

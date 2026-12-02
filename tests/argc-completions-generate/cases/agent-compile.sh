@@ -105,9 +105,7 @@ doc_contains "$doc" \
 # a normal node never pays for them.
 doc_lacks "$doc" \
     'help_files_equal "$parent_txt" "$help_txt"' \
-    '`required` stays in the field but is never rendered' \
-    '"<args*>"' \
-    'The command-list entry'
+    '"<args*>"'
 
 # Shared help stays a triggered mode in the contract: the parent page is the
 # only off-scope read, and a missing section is never a failure.

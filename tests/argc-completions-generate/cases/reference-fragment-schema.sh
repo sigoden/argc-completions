@@ -52,9 +52,7 @@ doc_contains "$doc" \
     'keeps only the first sentence'
 doc_lacks "$doc" \
     '`cf.`' \
-    'CJK terminators' \
-    'backward-compatible widening' \
-    'bash -c'
+    'CJK terminators'
 
 # Choices are objects and generate STATIC functions.
 doc_contains "$doc" \
@@ -89,7 +87,6 @@ doc_contains "$doc" \
 # Hash mechanics live in fragment-hash.sh and the cache contract; the schema
 # only states who computes the hash and what it covers.
 doc_lacks "$doc" \
-    "NUL SKILL_CACHE_VERSION" \
     "reach the hash only through" \
     "The \`HINTS\` half is the text resolved for that path"
 

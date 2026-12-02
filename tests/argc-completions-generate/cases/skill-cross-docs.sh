@@ -122,6 +122,18 @@ assert_docs_lack "skill no _user_value helper" '_user_value' "$SKILL_DIR"
 assert_docs_lack "skill no _hostname_value helper" '_hostname_value' "$SKILL_DIR"
 assert_docs_lack "skill no shared completer" 'shared completer' "$SKILL_DIR"
 
+# Mechanics that live in a script must not be explained in prose again. These
+# needles are identifiers, a literal flag, and one maintainer-only phrase, so no
+# document has a legitimate reason to carry them; the prose rules that moved out
+# are left to review instead of a sentence-by-sentence ban.
+assert_docs_lack "docs leave the hash input to the scripts" 'NUL SKILL_CACHE_VERSION' \
+    "${skill_docs[@]}"
+assert_docs_lack "docs leave the candidate sort locale to the scripts" 'LC_ALL=C' \
+    "${skill_docs[@]}"
+# scripts/lib.sh keeps the maintainer note; only the documents drop the copy.
+assert_docs_lack "docs do not explain hash widening" 'backward-compatible widening' \
+    "${skill_docs[@]}"
+
 # The helper reference lives in the library now, so the docs must point at the
 # live file and the file must keep the indexed sections the workflow reads.
 for doc in "$SKILL_DIR/SKILL.md" \

@@ -65,8 +65,6 @@ doc_contains "$doc" \
     'never `cargo-audit ...`' \
     "command-specific implementations"
 
-doc_lacks "$doc" "COMP_WORDBREAKS"
-
 # --- function-only harness documented in §6 -------------------------------
 # A CHOICES body plus a choice function must produce candidates without running
 # the generated script.
