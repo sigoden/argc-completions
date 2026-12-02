@@ -34,7 +34,8 @@ doc_contains "$doc" \
     "test-compgen.sh" \
     'command -v yq' \
     "never write the control lines by hand" \
-    "mandatory reading before writing"
+    "or `true`" \
+    "the prefix is already correct"
 
 # The generated array includes the current word; that is the slot counter for
 # an option with several value slots.
@@ -47,7 +48,7 @@ doc_contains "$doc" \
 # Candidate pipelines stay plain: argc dedupes and orders, jq stays LF-only on
 # Windows, and timeouts belong to argc and the shell.
 doc_contains "$doc" \
-    "Do not sort or dedupe candidates" \
+    'Do not `sort`, `sort -u`, or `uniq`' \
     "jq -b -r" \
     'Never wrap a query in `timeout` command'
 
