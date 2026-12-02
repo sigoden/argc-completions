@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# references/verify.md: STATIC checks, reserved prefix, formatting step.
+# references/verify.md: one row per check, remedy or owning section.
 
 set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/helper.sh"
@@ -26,23 +26,29 @@ doc_contains "$doc" \
     '`_choice_delegate`' \
     'a bridge or `_choice_delegate` completion is exempt'
 
-# HINTS markers.
+# HINTS marker symptoms belong to troubleshooting and the pipeline contract;
+# verify.md only routes to them.
 doc_contains "$doc" \
-    '`HINTS` holds comment/blank lines only' \
-    'must name a canonical command path' \
-    'and appear exactly once, while a marker without a path fails' \
-    '| `HINTS markers` |'
+    '| `HINTS markers` |' \
+    'the marker syntax is `<SKILL_ROOT>/SKILL.md` §Pipeline contract'
 
 # Tag and choice-function contracts.
 doc_contains "$doc" \
     '`SPEC` defines no `_choice_*` functions' \
     'the root block carries exactly one non-empty `@describe`' \
-    'backticks count in the tag signature only (before two or more spaces)' \
+    'Only a backtick inside a tag signature counts as a reference' \
     'before the first `# {{` marker' \
     'every referenced function must be defined in `CHOICES`, once' \
     '`_argc_util_*` is allowed when the script sources' \
     '| Root description |' \
     'source.kind: none` only warns'
+
+# Merged rows and the exit-status rule live in the header, not in a Summary row.
+doc_contains "$doc" \
+    'Block content and fidelity' \
+    'never generates fragments' \
+    '`--help` lists every option'
+doc_lacks "$doc" '| Summary |'
 
 doc_lacks "$doc" "up to 30, 5s timeout"
 
