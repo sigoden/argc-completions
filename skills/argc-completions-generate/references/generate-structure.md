@@ -22,7 +22,7 @@ Rules:
 
 - Preflight does not create `<REPO_ROOT>/cache/compile/<root>`; do that with `mkdir -p "$cache_dir"`.
 - It runs the pipeline-tool probe and `command -v <root>` and resolves `invoke` from the host completion script, but never runs `--help`.
-- `blocks=unmarked`: stop; ask the user to add markers by hand or to delete the script for a first generation (`<SKILL_ROOT>/SKILL.md` §Pipeline contract).
+- `blocks=unmarked`: stop; ask the user to add the missing markers by hand, or to delete the script for a first generation.
 - `root_fragment_exists=0`: first generation (including a recreated empty cache); §3 does not apply.
 
 ### Invocation form
