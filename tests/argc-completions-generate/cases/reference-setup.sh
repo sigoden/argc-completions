@@ -8,8 +8,14 @@ helper_init
 doc="$SKILL_DIR/references/setup.md"
 
 doc_contains "$doc" \
-    "allowed only inside functions" \
-    'never `git status`'
+    "only inside \`CHOICES\` functions" \
+    'never `git status`' \
+    "sigoden/argc#451"
+
+# init-shell.sh prepends bin/ to PATH unconditionally; the doc must not claim a
+# guard it does not have.
+doc_lacks "$doc" \
+    "only when it exists and is non-empty"
 
 # Troubleshooting and setup are optional reads reached from every workflow.
 for workflow in add-choice-fns compgen compgen-recipes; do
