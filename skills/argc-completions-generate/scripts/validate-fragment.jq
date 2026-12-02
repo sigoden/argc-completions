@@ -200,48 +200,65 @@ def arg_notation_modifier_ok($i):
   elif (.notation | notation_has_modifier) then
     fail("items[\($i)]: arg notation must not carry a * + ? modifier; use repeatable/required")
   else true end;
-def item_ok($i):
+# Every per-kind check names the field it rejected, so a caller can fix the
+# fragment from the message alone. The verdicts are exactly the boolean chain
+# this replaced: a field is checked by presence (`has`) only where the old chain
+# used `has`, and by value elsewhere, so `"notations": []` on a flag stays valid.
+def require($cond; $m): if ($cond) then . else fail($m) end;
+
+def omit_key($i; $kind; $key):
+  if has($key) then fail("items[\($i)]: \($kind) must omit \($key)") else . end;
+
+def flag_rules($i):
+  omit_key($i; "a flag"; "required")
+  | omit_key($i; "a flag"; "prefixed")
+  | omit_key($i; "a flag"; "delimiter")
+  | omit_key($i; "a flag"; "terminated")
+  | require(((.names // null) | is_arr and length >= 1 and all(.[]; opt_name)); "items[\($i)]: a flag needs a non-empty names array of valid spellings")
+  | require(((.repeatable // false) | type) == "boolean"; "items[\($i)]: repeatable must be a boolean")
+  | require(((.choices // []) | length) == 0; "items[\($i)]: a flag must omit choices")
+  | require(((.choice_fn // null) == null); "items[\($i)]: a flag must omit choice_fn")
+  | require(((.notations // []) | length) == 0; "items[\($i)]: a flag must omit notations")
+  | require(((.name // null) == null); "items[\($i)]: a flag must omit name")
+  | require(((.notation // null) == null); "items[\($i)]: a flag must omit notation")
+  | require(flag_option_names_ok; "items[\($i)]: a name must not end in -; use prefixed for an attached value")
+  | require(tilde_names_ok($i); "items[\($i)]: a name other than -~/+~ must not end in ~");
+
+def option_rules($i):
+  omit_key($i; "an option"; "required")
+  | require(((.names // null) | is_arr and length >= 1 and all(.[]; opt_name)); "items[\($i)]: an option needs a non-empty names array of valid spellings")
+  | require(((.repeatable // false) | type) == "boolean"; "items[\($i)]: repeatable must be a boolean")
+  | require(((.notations // []) | is_arr and all(.[]; notation_ok)); "items[\($i)]: notations must be an array of <...> strings")
+  | require(option_notation_modifiers_ok($i); "items[\($i)]: only the final option notation may carry one * + ? modifier")
+  | require(((.name // null) == null); "items[\($i)]: an option must omit name")
+  | require(((.notation // null) == null); "items[\($i)]: an option must omit notation; use notations")
+  | require(flag_option_names_ok; "items[\($i)]: a name must not end in -; use prefixed for an attached value")
+  | require(tilde_names_ok($i); "items[\($i)]: a name other than -~/+~ must not end in ~")
+  | require(option_prefixed_ok; "items[\($i)]: prefixed must be a boolean, and a prefixed option takes at most one notation")
+  | require(option_delimiter_ok; "items[\($i)]: delimiter must be one of , : ; @ | / and requires repeatable: true with at most one notation")
+  | require(terminated_ok; "items[\($i)]: terminated must be a boolean and cannot combine with repeatable, prefixed, or delimiter");
+
+def arg_rules($i):
+  require(((.name // null) | arg_name); "items[\($i)]: an arg needs name matching ^[A-Za-z0-9_][A-Za-z0-9_.-]*$")
+  | require((has("required") and ((.required | type) == "boolean")); "items[\($i)]: an arg requires required: true or false")
+  | require(((.repeatable // false) | type) == "boolean"; "items[\($i)]: repeatable must be a boolean")
+  | require(((.notation // null) | . == null or notation_ok); "items[\($i)]: notation must be a <...> string")
+  | require(arg_notation_modifier_ok($i); "items[\($i)]: arg notation must not carry a * + ? modifier; use repeatable/required")
+  | require(((.names // null) == null); "items[\($i)]: an arg must omit names")
+  | require(((.notations // []) | length) == 0; "items[\($i)]: an arg must omit notations")
+  | omit_key($i; "an arg"; "prefixed")
+  | require(arg_delimiter_ok; "items[\($i)]: delimiter must be one of , : ; @ | / and requires repeatable: true")
+  | require(terminated_ok; "items[\($i)]: terminated must be a boolean and cannot combine with repeatable or delimiter");
+
+def item_rules($i):
   item_base($i) as $it
   | ($it.kind) as $k
-  | if $k == "flag" then
-      (($it.names // null) | is_arr and length >= 1 and all(.[]; opt_name)) and
-      (($it.repeatable // false) | type == "boolean") and
-      (($it.choices // []) | length == 0) and
-      (($it.choice_fn // null) == null) and
-      (($it.notations // []) | length == 0) and
-      (($it.name // null) == null) and
-      (($it | has("required")) | not) and
-      (($it.notation // null) == null) and
-      ($it | flag_option_names_ok) and
-      ($it | tilde_names_ok($i)) and
-      (($it | has("prefixed")) | not) and
-      (($it | has("delimiter")) | not) and
-      (($it | has("terminated")) | not)
-    elif $k == "option" then
-      (($it.names // null) | is_arr and length >= 1 and all(.[]; opt_name)) and
-      (($it.repeatable // false) | type == "boolean") and
-      (($it.notations // []) | is_arr and all(.[]; notation_ok)) and
-      ($it | option_notation_modifiers_ok($i)) and
-      (($it.name // null) == null) and
-      (($it | has("required")) | not) and
-      (($it.notation // null) == null) and
-      ($it | flag_option_names_ok) and
-      ($it | tilde_names_ok($i)) and
-      ($it | option_prefixed_ok) and
-      ($it | option_delimiter_ok) and
-      ($it | terminated_ok)
-    elif $k == "arg" then
-      (($it.name // null) | arg_name) and
-      (($it.repeatable // false) | type == "boolean") and
-      (($it | has("required")) and (($it.required) | type == "boolean")) and
-      (($it.notation // null) | . == null or notation_ok) and
-      ($it | arg_notation_modifier_ok($i)) and
-      (($it.names // null) == null) and
-      (($it.notations // []) | length == 0) and
-      (($it | has("prefixed")) | not) and
-      ($it | arg_delimiter_ok) and
-      ($it | terminated_ok)
-    else false end;
+  | if $k == "flag" then $it | flag_rules($i)
+    elif $k == "option" then $it | option_rules($i)
+    elif $k == "arg" then $it | arg_rules($i)
+    else fail("items[\($i)]: kind must be flag, option, or arg")
+    end
+  | true;
 
 # No `. as $x` binding here: a dead binding turns the rest of the program into a
 # closure, and jq 1.8.2 then spends ~15ms compiling it on every invocation. Do
@@ -271,7 +288,7 @@ def validate($key):
       | if (.source.command | source_command_ok) then . else fail("source.command must be a non-empty single-line shell expression") end
     end
   | if ((.notes // "") | is_str and no_nl) then . else fail("notes must be a single-line string") end
-  | if ((.items // []) | all(to_entries[]; .key as $i | .value | item_ok($i))) then true else fail("invalid items") end
+  | if ((.items // []) | all(to_entries[]; .key as $i | .value | item_rules($i))) then true else fail("invalid items") end
 ;
 
 # records renders only after the verdict, so both modes reject exactly the same

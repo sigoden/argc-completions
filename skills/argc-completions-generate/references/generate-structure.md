@@ -1,6 +1,6 @@
 # Generate-structure workflow
 
-Turn help/man text into JSON fragments and rebuild only the `SPEC` block via `<SKILL_ROOT>/scripts/assemble.sh`. Before each node is dispatched, `<SKILL_ROOT>/scripts/check-fragment.sh` decides whether its fragment is still valid. Write scope is §2, dispatch §3, assembly §8, handoff §9.
+Read map: §1–2 write scope, §3–7 per-node dispatch, §8 assembly, §9 verify and handoff, §10 on failure.
 
 ## 1. Preflight
 
@@ -8,72 +8,67 @@ Turn help/man text into JSON fragments and rebuild only the `SPEC` block via `<S
 bash <SKILL_ROOT>/scripts/preflight.sh [<root>] [--output <file>] [--completion <file>]
 ```
 
-It prints absolute `key=value` lines. The keys:
+Keys (absolute `key=value` lines):
 
-- `existing` and `blocks`: `missing` = no script; `unmarked` = no block markers; `new` = normal update with the block layout.
-- `completion_file` and `other_completion_file`: the script preflight resolved (OS-specific first, then common) and a second script for the same root in the other location. Only those two locations are searched, so a script under another platform's directory is never resolved: that root is `existing=0`, the run writes the common path, and the other file is untouched.
-- `output_file`: where assembly writes; `completion_file` when it exists, otherwise the common path. Use it verbatim; never give a new root a platform directory.
+- `existing`/`blocks`: `missing` = no script; `unmarked` = no block markers; `new` = normal update with the block layout.
+- `completion_file`/`other_completion_file`: the script preflight resolved (OS-specific first, then common) and a second script for the same root in the other location. A script under another platform's directory is never resolved: that root is `existing=0`, the run writes the common path, and the other file is untouched.
+- `output_file`: where assembly writes; `completion_file` when it exists, otherwise the common path. Use it verbatim.
 - `cache_dir`, `cache_exists`, `root_fragment_exists`: cache path and state.
 - `cache_version`: the root fragment's `schemaVersion`; any value other than `1` recompiles every node with `reason=schema`.
-- `invoke` and `invoke_source`: how the root runs. `invoke_source=external-subcommands` means an external subcommand (`cargo-audit` -> `cargo audit`); `root` means `invoke=<root>`.
-- `completion_bridge`: the bridge name when `completion_file` binds `_choice_bridge_<name>` in `SPEC`, meaning it is a copy of `<REPO_ROOT>/bridges/<name>.sh`; empty when no completion exists or it was generated from fragments. Non-empty means the completion is read-only: do not generate fragments, assemble, or rewrite it; verify as-is (`<SKILL_ROOT>/references/verify.md`).
-- `prompt_region`: `1` when the script has a `HINTS` block; diagnostic only.
+- `invoke`/`invoke_source`: how the root runs (§Invocation form).
+- `completion_bridge`: the bridge name when `completion_file` binds `_choice_bridge_<name>` in `SPEC`, meaning it is a copy of `<REPO_ROOT>/bridges/<name>.sh`; non-empty means read-only (`<SKILL_ROOT>/SKILL.md` §Choose a workflow).
 
 Rules:
 
-- Pass `<root>` for workflow preflight; without it only the two roots print.
 - Preflight does not create `<REPO_ROOT>/cache/compile/<root>`; do that with `mkdir -p "$cache_dir"`.
-- It runs `require_pipeline_tools`, checks `command -v <root>`, and resolves `invoke` from the host completion script; it never runs `--help`. The compile child fetches help and records the source.
-- Take paths and state from preflight only; never enumerate `<REPO_ROOT>/completions/` or `<REPO_ROOT>/cache/compile/` (`<SKILL_ROOT>/SKILL.md` §Invariants).
-- `existing=0` and `blocks=missing`: skip context extraction and pass empty context.
-- `blocks=unmarked`: stop and tell the user to add markers by hand or delete the script for a first generation.
+- It runs the pipeline-tool probe and `command -v <root>` and resolves `invoke` from the host completion script, but never runs `--help`.
+- `blocks=unmarked`: stop; ask the user to add the missing markers by hand, or to delete the script for a first generation.
 - `root_fragment_exists=0`: first generation (including a recreated empty cache); §3 does not apply.
 
 ### Invocation form
 
-`<root>` is the executable and file name: it keys the cache directory, output script, every fragment `path`, and each `SPEC` block. `invoke` is only how the root runs and changes no path.
+`<root>` is the executable and file name, and it keys every path — cache directory, output script, each fragment `path`, each `SPEC` block; `invoke` is only how the root runs and changes no path.
 
 Preflight resolves `invoke` without help probes:
 
 1. `<root>` has no `-`: `invoke=<root>`, `invoke_source=root`.
 2. Otherwise the host is the root name before the first `-` (`cargo-llvm-cov` -> `cargo` + `llvm-cov`).
 3. Resolve the host completion with the same OS-first lookup. A missing script keeps the root form.
-4. If the host script declares `# @meta external-subcommands` before its first `# {{` marker (an unmarked script counts every `@meta` as root-level), use `invoke=<host> <rest>` and `invoke_source=external-subcommands`; only the first dash marks the host (`cargo-audit` -> `cargo audit`, `cargo-llvm-cov` -> `cargo llvm-cov`).
+4. If the host script declares `# @meta external-subcommands` before its first `# {{` marker (an unmarked script counts every `@meta` as root-level), use `invoke=<host> <rest>` and `invoke_source=external-subcommands`; only the first dash marks the host (`cargo-llvm-cov` -> `cargo llvm-cov`).
 5. Anything else: `invoke=<root>`, `invoke_source=root`.
 
-A meta hit always selects the external form, even when `<root> --help` also works (`git-lfs` -> `git lfs`). Never infer the form from `<root> --help` alone and never look for the host meta in `<REPO_ROOT>/cache/compile/`.
+A meta hit always selects the external form, even when `<root> --help` also works (`git-lfs` -> `git lfs`); never infer the form from `--help` alone and never look for the host meta in `<REPO_ROOT>/cache/compile/`.
 
 Existing fragments keep their recorded `source.command`; to switch one, delete its cache with confirmation (`<SKILL_ROOT>/scripts/delete-cache.sh <root>`) or remove the root fragment, then regenerate.
 
 ## 2. Cache contents, hashes, and regeneration
 
-Fragments live under `<REPO_ROOT>/cache/compile/<root>/`, and nothing else belongs there. The one-fragment-per-node layout and Windows `%3A` encoding are in `<SKILL_ROOT>/references/fragment-schema.md`; use the skill's path resolution instead of constructing names by hand.
+Fragments live under `<REPO_ROOT>/cache/compile/<root>/`, and nothing else belongs there. The one-fragment-per-node layout, the Windows `%3A` encoding, and name resolution are owned by `<SKILL_ROOT>/references/fragment-schema.md`; use the skill's path resolution instead of constructing names by hand.
 
-The cache contains fragments only. Help text, canonical text, and parent-page comparisons live in a temporary directory outside the cache and are deleted after use. A `.txt` left in the cache is a hygiene failure in verify.
+Help text, canonical text, and parent-page comparisons live in a temporary directory outside the cache and are deleted after use; a `.txt` left in the cache is a hygiene failure in verify.
 
-Every fragment has a top-level `hash` (defined in `<SKILL_ROOT>/references/fragment-schema.md`): `help`/`man` store 64 lowercase hex, `none` stores `""`. `<SKILL_ROOT>/scripts/fragment-hash.sh` is the only writer; `SKILL_CACHE_VERSION` in `<SKILL_ROOT>/scripts/lib.sh` invalidates every entry when the schema, hash framing, or help canonicalization changes. A backward-compatible widening of `source.command` leaves the canonical help and hash body unchanged, so it does not bump the version.
+The `hash` field, `<SKILL_ROOT>/scripts/fragment-hash.sh` as its only writer, and `SKILL_CACHE_VERSION` invalidation are in `<SKILL_ROOT>/references/fragment-schema.md` §Rules.
 
 ### Add hints before compiling
 
-When the user asks to add a sentence to `HINTS`, write it before any other work in that run: before dispatching compile children, finalizing, or assembling. A fragment's `hash` covers the `HINTS` resolved for its path, so a late hint makes the affected nodes `invalid` and forces a second regeneration.
+When the user asks to add a sentence to `HINTS`, write it before any other work in that run. A fragment's `hash` covers the `HINTS` resolved for its path, so a late hint makes the affected nodes `invalid` and forces a second regeneration.
 
 - Default to the named command: put the line in that path's `# %%<path>` section, creating it when absent.
-- Use a common line above the first `# %%` only when the user asks for a global/all-command hint; it is part of every node's hash in that root.
-- Then continue normally; compile children receive the line through the resolved hint context.
+- Use a common line above the first `# %%` only for a requested global/all-command hint.
 
 ### Regenerate intent
 
 When the user asks to regenerate, rebuild, re-crawl, refresh, or start from scratch:
 
-1. Warn that the whole `<root>` cache will be deleted, every node recompiled (time and tokens), manual fragment corrections lost, and that `output_file` survives with its `HINTS`/`CHOICES`, recovered notation/`choice_fn`/terminated preferences, and the root description from `DESCRIBE`.
+1. Warn that the whole `<root>` cache will be deleted, every node recompiled (time and tokens), and manual fragment corrections lost, while `output_file` survives with its `HINTS`/`CHOICES` and its preferences recovered from `SPEC` and `DESCRIBE` (§4).
 2. Ask for confirmation. If the user declines, stop without changing anything.
 3. On confirmation, run `bash <SKILL_ROOT>/scripts/delete-cache.sh <root>`, then continue with the first-generation flow from §3.
 
-`<SKILL_ROOT>/scripts/delete-cache.sh` accepts only a full root, never a subpath or `..`, and recreates the cache empty. A named subpath (`regenerate git add`) still deletes the entire `git` cache; subtree-only deletion is unsupported and must be reported.
+`<SKILL_ROOT>/scripts/delete-cache.sh` accepts only a full root — never a subpath or `..` — and recreates the cache empty; `regenerate git add` still deletes the entire `git` cache, so report that subtree-only deletion is unsupported.
 
 ## 3. Check each node before dispatch
 
-Skip this section for a first generation (`root_fragment_exists=0`): dispatch every node directly from §5. For an existing cache, the queue is the recursion mechanism; there is no separate tree scanner. For each pending canonical path, run:
+Skip this section for a first generation (`root_fragment_exists=0`): dispatch every node directly from §5. For an existing cache the queue is the recursion mechanism; there is no separate tree scanner. For each pending canonical path, run:
 
 ```sh
 bash <SKILL_ROOT>/scripts/check-fragment.sh "$root" "${subs[@]}" \
@@ -90,7 +85,7 @@ path=demo status=failed hash=
 path=bar status=unverified reason=help-unavailable
 ```
 
-Never dispatch a compile subagent for a node reported as `hit`, `unverified`, or `failed`; the table is the action mapping. A failed or timed-out help command leaves the old fragment as `unverified`.
+The table is the action mapping:
 
 | Status | Action |
 |---|---|
@@ -100,8 +95,7 @@ Never dispatch a compile subagent for a node reported as `hit`, `unverified`, or
 | `invalid` | Dispatch a compile child. `reason=hash-mismatch` is a proven cache miss; `reason=schema` means recompile under the new schema. |
 | `missing` | Dispatch a compile child. |
 
-- Queue deduplication uses the canonical path; an alias is never a queue entry. Statuses are not a queue signal, so a stale `todo` never causes a recompile and a stale `succeeded` never skips a check; `<SKILL_ROOT>/scripts/finalize-cache.sh` recomputes every status from disk.
-- Every child is checked independently. There is no cross-node help cache; a shared page such as `man tmux` may run once per node that needs it.
+- There is no cross-node help cache; a shared page such as `man tmux` may run once per node that needs it.
 - The hash comparison is the only invalidation signal: because `DIFF` is part of the hash, a manual `SPEC` edit to notation, `choice_fn`, or `terminated` is an ordinary `hash-mismatch`. Failure to obtain help is `unverified`, not a recompile.
 - Never migrate an old fragment: a missing `hash`, missing `source.command`, or non-empty hash on `source.kind: none` is `invalid` and recompiles from scratch.
 
@@ -142,13 +136,13 @@ A missing script prints empty output. The format is fixed:
 # <<< DIFF
 ```
 
-`DESCRIBE` is the root `@describe` line and appears only for the root. `META` is the command block's `@meta` lines. `HINTS` is the prompt text visible to that path, resolved per `<SKILL_ROOT>/SKILL.md` §Pipeline contract. `DIFF` compares the command block's `@option`/`@arg` tags with the baseline fragment and reports only notation, `choice_fn`, and terminated changes; left is the fragment, right is the current script, and the right side is what the child applies. `[?`_static_*`]` is assembly-generated and is not a `choice_fn` change; static `[a|b]` choices are not diffed.
+`DESCRIBE` is the root `@describe` line and appears only for the root. `HINTS` is the prompt text visible to that path, resolved per `<SKILL_ROOT>/SKILL.md` §Pipeline contract. `DIFF` compares the command block's `@option`/`@arg` tags with the baseline fragment and reports only notation, `choice_fn`, and terminated changes; left is the fragment, right the current script, which the child applies. `[?`_static_*`]` is assembly-generated and is not a `choice_fn` change; static `[a|b]` choices are not diffed.
 
 `<SKILL_ROOT>/scripts/extract-cmd-context.sh` reads the baseline from `--fragment` when given, otherwise from `--cache-dir`. A missing fragment is an empty baseline, so a full regenerate recovers every preference from `SPEC` as `(none) => ...` and the root description from `DESCRIBE`. Items the new help adds, removes, or renames produce no row; a row whose item no longer exists is skipped by the child (`context-item-missing`).
 
-Pass `--no-meta` to emit only `HINTS` and `DIFF`; that output is the cache hash body, so a common `HINTS` line invalidates every node in the root while one `# %%<path>` section invalidates only that node. `DESCRIBE` and `META` are context, not behavior, so they stay out of the hash. Empty sections still print their markers; pass the output unchanged. A `~` in a tag is structural and reaches `DIFF` as a `terminated` row.
+Pass `--no-meta` to emit only `HINTS` and `DIFF`, and that output is the cache hash body: a common `HINTS` line invalidates every node in the root, a `# %%<path>` section only that node, and `DESCRIBE`/`META` stay out of the hash. Empty sections still print their markers; pass the output unchanged. A `~` in a tag is structural and reaches `DIFF` as a `terminated` row.
 
-For these fields the script is the desired state: after editing a fragment directly, run assembly before the next generate-structure, otherwise `DIFF` sends the fragment back to the script's values. A bare `<SKILL_ROOT>/scripts/assemble.sh` run does not read this context, so a direct `SPEC` edit is captured only through generate-structure (or `all`).
+For these fields the script is the desired state, so after editing a fragment directly, assemble before the next generate-structure — otherwise `DIFF` sends it back to the script's values. A bare `<SKILL_ROOT>/scripts/assemble.sh` run does not read this context, so a direct `SPEC` edit is captured only through generate-structure (or `all`).
 
 ## 5. Dispatch compile subagents
 
@@ -156,7 +150,7 @@ The full contract is `<SKILL_ROOT>/agents/compile.md`; the child alone fetches h
 
 ```text
 You are compiling one command node for the argc-completions-generate skill.
-Read <SKILL_ROOT>/agents/compile.md and follow it exactly. It is the whole contract; open <SKILL_ROOT>/references/fragment-schema.md only on the validator failure it describes. Load nothing else from the skill.
+Read <SKILL_ROOT>/agents/compile.md and follow it exactly. It is the whole contract; open <SKILL_ROOT>/references/fragment-schema.md only on the validator failure it describes, and <SKILL_ROOT>/references/compile-edge-cases.md only from the §3.8/§3.10 pointers there. Load nothing else from the skill.
 
 Command path: demo remote add
 Cache directory: <REPO_ROOT>/cache/compile/demo
@@ -168,9 +162,9 @@ Context:
 Your parent agent id is "<parent-agent-id>". Before you finish, send your result to that agent with send_message({ agent_id: "<parent-agent-id>", message: "<the JSON summary>" }).
 ```
 
-Replace `<SKILL_ROOT>` and `<REPO_ROOT>` with absolute paths before dispatch, so no placeholder reaches the child. Use `Completion script: (none)` when `existing=0`, and `Parent help command: (none)` for the root or when the parent fragment has no `source.command`. Pass the completion path verbatim, platform directory included; never rewrite it to the common path. The parent help command may be a shell expression; pass it verbatim as one string. Omit the `Context` block when empty. When preflight reports `invoke` different from `<root>`, add `Invoke command: <invoke>` after `Parent help command:` for the root and every child (for example `Invoke command: cargo audit`); omit it otherwise. Children use the `invoke` value from their prompt, never derived from their path or parent command.
+Replace `<SKILL_ROOT>` and `<REPO_ROOT>` with absolute paths before dispatch, so no placeholder reaches the child. Use `Completion script: (none)` when `existing=0`, and `Parent help command: (none)` for the root or when the parent fragment has no `source.command`. Pass the completion path (platform directory included) verbatim, and the parent help command as one string: it may be a shell expression. Omit the `Context` block when empty. When preflight reports `invoke` different from `<root>`, add `Invoke command: <invoke>` after `Parent help command:` for the root and every child (for example `Invoke command: cargo audit`); omit it otherwise. Children use the `invoke` value from their prompt, never derived from their path or parent command.
 
-The child writes the fragment, returns the summary JSON, and handles exactly one node; it does not update the parent or write `.txt`. Consume only `status`, `warnings`, `source`, and `subcommands[]`. If subagents are unavailable, follow `<SKILL_ROOT>/agents/compile.md` inline.
+The child writes the fragment and returns the summary JSON; consume only `status`, `warnings`, `source`, and `subcommands[]`. If subagents are unavailable, follow `<SKILL_ROOT>/agents/compile.md` inline.
 
 For workflow `all`:
 
@@ -184,21 +178,19 @@ Do not poll a compile child with `sleep`, `ls`, or `test -f`; the runtime delive
 
 Start by enqueueing the root path. Process breadth-first with 4–6 concurrent compile subagents, depth 6, and a 200-node limit.
 
-After each child result, validate the fragment and enqueue its declared children. Parent `subcommands[].status` is derived data: only `<SKILL_ROOT>/scripts/finalize-cache.sh` writes it from each child's `source.kind`; an interrupted run leaves stale statuses that the next finalize recomputes. Never edit a status by hand.
+After each child result, validate the fragment and enqueue its declared children. For an existing cache, each child gets its own check (§3).
 
-After validation, enqueue **every** path in `subcommands`, not only `todo` ones. For an existing cache, each child gets its own check (§3).
-
+- Deduplicate by canonical path; an alias is never a queue entry.
 - A hit or unverified parent enqueues every declared child, so an unchanged tree is still checked node by node.
-- A recompiled parent enqueues its new children. Existing children with a matching hash are reused; new ones are checked; an undeclared old fragment is not enqueued and is removed by finalize.
-- A removed child is not enqueued, and finalize prunes it. Adding it back later recompiles unless its fragment was preserved outside finalize.
-- Deduplicate by canonical path; aliases are not queue entries.
+- A recompiled parent enqueues its new children: existing children with a matching hash are reused and new ones are checked, while an undeclared old fragment is not enqueued and is pruned by finalize, so adding it back later recompiles.
+- Status is not a queue signal: a stale `todo` never causes a recompile and a stale `succeeded` never skips a check. Parent `subcommands[].status` is derived data — only `<SKILL_ROOT>/scripts/finalize-cache.sh` writes it from each child's `source.kind` — so never edit a status by hand.
 
 Failure handling:
 
 - Retry a failed node once, with the error text appended to the prompt. This is the only retry; a child never retries internally.
-- A node warning `shared-help-missing` is `succeeded` with `items: []`: keep it, do not retry, report it as `succeeded`, never `failed` (`<SKILL_ROOT>/agents/compile.md` §3.13). Its `shared-help` warning is informational.
-- If the retry still leaves no fragment, write the minimal failed fragment from `<SKILL_ROOT>/references/fragment-schema.md` (empty hash). A child normally writes its own, so never overwrite an existing one. Its `source.kind: none` makes finalize derive `failed`; do not write the status yourself.
-- If a fragment exists but its parent entry still says `todo`, validate it and continue; finalize recomputes the status from `source.kind`.
+- A node warning `shared-help-missing` is `succeeded` with `items: []`: keep it, do not retry, report it as `succeeded`, never `failed` (`<SKILL_ROOT>/references/compile-edge-cases.md` §Shared help).
+- If the retry still leaves no fragment, write the minimal failed fragment from `<SKILL_ROOT>/references/fragment-schema.md` (empty hash); a child normally writes its own, so never overwrite an existing one. Its `source.kind: none` makes finalize derive `failed`; do not write the status yourself.
+- If a fragment exists but its parent entry still says `todo`, validate it and continue; finalize recomputes the status from disk.
 
 ## 7. Finalize and prune
 
@@ -208,11 +200,9 @@ After the queue is empty and before assembly:
 bash <SKILL_ROOT>/scripts/finalize-cache.sh <root> --cache-dir "$cache_dir"
 ```
 
-It validates every declared fragment first, refusing to change anything if one is invalid. It then syncs each child's `description`/`aliases` from its parent entry, recomputes the parent status from `source.kind`, and prunes undeclared fragments and empty directories. It prints `synced=<n> removed=<n>`; assembly continues only when no node is `todo`. Old `.txt` files are not migrated and are rejected by verify.
+It validates every declared fragment first, refusing to change anything if one is invalid. It then syncs each child's `description`/`aliases` from its parent entry, recomputes the parent status from `source.kind`, and prunes undeclared fragments and empty directories. It prints `synced=<n> removed=<n>`, and assembly continues only when no node is `todo`.
 
 ## 8. Assemble
-
-Run assembly only when no node is `todo`:
 
 ```sh
 bash <SKILL_ROOT>/scripts/assemble.sh <root> \
@@ -221,13 +211,13 @@ bash <SKILL_ROOT>/scripts/assemble.sh <root> \
   --force
 ```
 
-Usage: `<SKILL_ROOT>/scripts/assemble.sh <root> [-c <dir>] [-o <file>] [--force] [--check|--stdout|--dump-spec|--dump-static] [--context <file>]`. `--output` takes preflight's `output_file`, so an OS-specific script is updated in place instead of gaining a second copy. `--force` is required when the output exists; omit it only for a new file. An existing output without block markers is rejected. Run `--help` for defaults.
+Usage: `<SKILL_ROOT>/scripts/assemble.sh <root> [-c <dir>] [-o <file>] [--force] [--check|--stdout|--dump-spec|--dump-static] [--context <file>]`; `--help` prints the defaults. `--output` takes preflight's `output_file`, so an OS-specific script is updated in place. `--force` is required when the output exists and is omitted only for a new file; an existing output without block markers is rejected.
 
-Assembly validates fragments, statuses, paths, duplicates, `choice_fn`/`choices`, descriptions, and meta placement with actionable errors. It renders `SPEC`, generates `STATIC`, preserves `HINTS`/`CHOICES`, writes the standard header and final eval for a new file, refuses to overwrite without `--force`, and checks every referenced function is defined locally.
+Assembly validates fragments, statuses, paths, duplicates, `choice_fn`/`choices`, descriptions, and meta placement with actionable errors, and checks every referenced function is defined locally.
 
-A generated static function is named `_static_<fragment path without the root>_<long option or arg name>`, sanitized to `[A-Za-z0-9_]`; a root-level item has no path segment. A collision, or a name already defined outside `STATIC`, fails assembly and asks for a `choice_fn` binding. When a `choices` list becomes a generated function is in `<SKILL_ROOT>/references/fragment-schema.md`.
+A generated static function is named `_static_<fragment path without the root>_<long option or arg name>`, sanitized to `[A-Za-z0-9_]`; a root-level item has no path segment. A collision, or a name already defined outside `STATIC`, fails assembly and asks for a `choice_fn` binding. Whether a `choices` list renders as `[a|b]` or as a generated function is in `<SKILL_ROOT>/references/fragment-schema.md`.
 
-Within each command block the tag order is `@describe`/`@cmd` -> `@alias` -> `@meta` -> `@flag`/`@option` -> `@arg`. Assembly owns the output order: every flag/option first (in help order), every arg after them, so a fragment that lists an arg among the options still renders canonically, and a `_static_*` function moves with its item.
+Within each command block the tag order is `@describe`/`@cmd` -> `@alias` -> `@meta` -> `@flag`/`@option` -> `@arg`. Assembly owns the item order: every flag/option first (in help order), every arg after them, so a fragment that lists an arg among the options still renders canonically, and a `_static_*` function moves with its item.
 
 A new script has no `_choice_*` references or definitions, an empty `HINTS` block, and no `STATIC`/`CHOICES` block.
 
@@ -239,10 +229,10 @@ bash <SKILL_ROOT>/scripts/verify-completion.sh "$output_file" --cache-dir <REPO_
 
 For a brand-new script with no dynamic bindings yet, also pass `--require-no-choice-fns` (or confirm no non-generated `_choice_*` references or functions exist); generated `_static_*` functions are exempt.
 
-After PASS, review fragments and exported parameters for `next=`; the review leaves the script unchanged. Use `argc --argc-export` with `<SKILL_ROOT>/scripts/inspect-script-params.jq` and `<SKILL_ROOT>/scripts/inspect-fragment-items.jq` (see `<SKILL_ROOT>/SKILL.md` §Inspection) for value-taking options and positionals; pipe `.subcommands[]` for nested commands.
+After PASS, review fragments and exported parameters for `next=` with the inspections in `<SKILL_ROOT>/SKILL.md` §Inspection (value-taking options and positionals; pipe `.subcommands[]` for nested commands); the review leaves the script unchanged.
 
 Apply the `next=` criterion in `<SKILL_ROOT>/SKILL.md` §Reporting. Add no bindings here. `next=add-choice-fns` is a handoff, not an automatic continuation: a standalone run stops; `all` proceeds.
 
 ## 10. Failure handling
 
-On failure, read `<SKILL_ROOT>/references/troubleshooting.md`; fix the symptom in §Generate and assemble or §Cache and hash validation, then re-run finalize, assembly, and verification.
+On failure, read `<SKILL_ROOT>/references/troubleshooting.md`; fix the symptom in its §Generate and assemble or §Cache and hash validation, then re-run finalize, assembly, and verification.

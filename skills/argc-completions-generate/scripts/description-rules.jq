@@ -1,5 +1,6 @@
 # Description rules shared by scripts/validate-fragment.jq (acceptance) and
-# scripts/normalize-description.sh (production, which inlines the include).
+# scripts/normalize-description.sh (production, which includes it through jq's
+# search path: jq_skill adds the -L).
 #
 # The production pipeline is
 #   flatten -> strip backticks -> trim -> drop machine-local paths

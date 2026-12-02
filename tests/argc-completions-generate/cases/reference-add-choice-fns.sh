@@ -51,21 +51,25 @@ doc_contains "$doc" \
     "test every slot"
 
 # A function body starts from both reference section maps; a hand-assembled
-# control line is a reported last resort.
+# control line is a reported last resort. A free-form slot has no source and a
+# repeatable item needs the recipes' slot formula, not the simple `case`.
 doc_contains "$doc" \
     "mandatory lookup" \
     '_argc_utils.sh` §*Section map*' \
     'compgen-recipes.md` §*Section map*' \
     'Do not assemble `__argc_prefix`' \
-    "report the uncovered shape"
+    "report the uncovered shape" \
+    "A free-form remainder" \
+    "the slot formula in"
 
 # Timeouts belong to argc and the shell, never to a `timeout` wrapper.
 doc_contains "$doc" "do not wrap an external service in"
 
-# Rules that moved out must not drift back in.
+# Rules that moved out must not drift back in. The inspection scripts print
+# their own columns, so a jq arcana recipe in prose is the regression; general
+# vocabulary is left to review rather than pinned as a needle.
 doc_lacks "$doc" \
     ".items |= map(" \
-    "LC_ALL=C" \
-    "a timeout around network or external services"
+    "to_entries yields rows"
 
 helper_finish

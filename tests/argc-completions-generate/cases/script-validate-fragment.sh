@@ -118,4 +118,37 @@ fragment_jq "$source_frag" '.source.command = "demo --help\tcat"'
 check_rejects "validator rejects tab source.command" \
     "source.command must be a non-empty single-line shell expression" validate_fragment "$source_frag"
 
+# Per-kind errors name the offending field, so a compile child repairs the
+# fragment from the message instead of reading the schema. The verdicts are the
+# ones the old boolean chain produced; only the message became specific.
+kind_errors="$TMP_DIR/fragments-kind-errors"
+fragment_with_items "$kind_errors" '[{"kind": "flag", "names": ["--probe"], "repeatable": false, "description": "Probe", "required": false}]'
+check_rejects "validator names the field a flag must omit" \
+    "a flag must omit required" validate_fragment "$kind_errors/_root.json"
+
+fragment_with_items "$kind_errors" '[{"kind": "option", "names": ["--probe"], "notations": ["<V>"], "choices": [], "choice_fn": null, "repeatable": false, "prefixed": false, "delimiter": ",", "description": "Probe"}]'
+check_rejects "validator explains a delimiter without repeatable" \
+    "requires repeatable: true" validate_fragment "$kind_errors/_root.json"
+
+fragment_with_items "$kind_errors" '[{"kind": "arg", "name": "probe", "repeatable": false, "notation": "<V>", "choices": [], "choice_fn": null, "delimiter": null, "description": "Probe"}]'
+check_rejects "validator requires required on an arg" \
+    "an arg requires required: true or false" validate_fragment "$kind_errors/_root.json"
+
+fragment_with_items "$kind_errors" '[{"kind": "arg", "name": "probe", "repeatable": false, "required": false, "notation": "<V>", "choices": [], "choice_fn": null, "delimiter": null, "notations": ["<V>"], "description": "Probe"}]'
+check_rejects "validator rejects notations on an arg" \
+    "an arg must omit notations" validate_fragment "$kind_errors/_root.json"
+
+fragment_with_items "$kind_errors" '[{"kind": "switch", "names": ["--probe"], "repeatable": false, "description": "Probe"}]'
+check_rejects "validator names the allowed kinds" \
+    "kind must be flag, option, or arg" validate_fragment "$kind_errors/_root.json"
+
+fragment_with_items "$kind_errors" '[{"kind": "option", "names": ["--probe"], "notations": ["<A>", "<B>"], "choices": [], "choice_fn": null, "repeatable": false, "prefixed": true, "delimiter": null, "description": "Probe"}]'
+check_rejects "validator rejects a prefixed option with two notations" \
+    "at most one notation" validate_fragment "$kind_errors/_root.json"
+
+# An empty value shape stays valid: a flag may carry an empty notations list,
+# because the per-kind rules check the value where the old chain did.
+fragment_with_items "$kind_errors" '[{"kind": "flag", "names": ["--probe"], "repeatable": false, "notations": [], "description": "Probe"}]'
+check "validator accepts an empty notations list on a flag" validate_fragment "$kind_errors/_root.json"
+
 helper_finish

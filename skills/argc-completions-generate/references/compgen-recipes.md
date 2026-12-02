@@ -1,6 +1,6 @@
 # Compgen recipe reference
 
-Composed choice functions for value shapes that a single helper does not cover. Helper signatures and notes are in `<REPO_ROOT>/utils/_argc_utils.sh`, the candidate protocol is in `<SKILL_ROOT>/references/compgen.md`, binding and the test loop are in `<SKILL_ROOT>/references/add-choice-fns.md`, shell portability is in `<SKILL_ROOT>/references/setup.md`, and failures go to `<SKILL_ROOT>/references/troubleshooting.md`. Read both §*Section map*s before writing a `_choice_*`/`_helper_*` body, then the matching helper section and recipe. The samples are adapted from `<REPO_ROOT>/completions/`; long functions are excerpted where noted.
+Composed choice functions for value shapes that a single helper does not cover. Samples are adapted from `<REPO_ROOT>/completions/` and excerpted where noted. Helpers: `<REPO_ROOT>/utils/_argc_utils.sh`; protocol: `<SKILL_ROOT>/references/compgen.md`; binding and the test loop: `<SKILL_ROOT>/references/add-choice-fns.md`; portability: `<SKILL_ROOT>/references/setup.md`; failures: `<SKILL_ROOT>/references/troubleshooting.md`.
 
 ## Section map
 
@@ -46,8 +46,7 @@ _choice_command_args() {
 }
 ```
 
-`nohup.sh` binds this shape. The command arg uses `_choice_command` from the previous section; `args` reads `argc__positionals` directly.
-
+`nohup.sh` binds this shape; `_choice_command` is above, and `args` reads `argc__positionals` directly.
 
 ## Command in a terminated option
 
@@ -74,7 +73,7 @@ _choice_exec() {
 }
 ```
 
-`find.sh` and `fd.sh` bind this shape. The option stores an array: `argc__option` names it, so copy it into `argc__positionals` before delegating; `_choice_command` completes the executable.
+`find.sh` and `fd.sh` bind this shape: the option stores an array, `argc__option` names it, so copy it into `argc__positionals` before delegating; `_choice_command` completes the executable.
 
 ## Command in a terminated positional
 
@@ -86,7 +85,7 @@ _choice_exec() {
 # @arg args~[`_choice_command_args`] <COMMAND>
 ```
 
-`xargs.sh` binds this shape. It uses the same `_choice_command_args` body; only the binding differs.
+`xargs.sh` binds this shape with the same body; only the binding differs.
 
 ## Key-Value Mode
 
@@ -115,7 +114,7 @@ _choice_scp_path() {
 }
 ```
 
-Keep the local-path branch and the URI guard. The host list comes from ssh config, `known_hosts`, and `/etc/hosts`, merged and cached by config path (`scp.sh:48`).
+Keep the local-path branch and the URI guard. The host list (`scp.sh:48`: ssh config, `known_hosts`, `/etc/hosts`) is merged and cached by config path.
 
 ## Multi-Parts Mode
 
@@ -141,8 +140,6 @@ _choice_color_spec() {
 }
 ```
 
-The first position selects the third: `fg` and `bg` take colors, `style` takes styles.
-
 ## Value slots of one option
 
 **Use when:** One option consumes several values, and each value slot has its own candidate source.
@@ -160,7 +157,7 @@ _choice_pair() {
 }
 ```
 
-Both notations share one `choice_fn`; the generated array includes the current word, so the non-repeatable slot is `${#argc_pair[@]}`. When a later slot's candidates depend on an earlier value, pass the stored element to a query helper, for example `2) _helper_pair_right "${argc_pair[0]}" ;;`; the current word is the array's last element, so the array can be one element longer than the values already typed. A free-form final notation (`rule-specification`, `expression`, `args`) is a slot with no source: return 0 there instead of reusing the previous slot's candidates.
+Both notations share one `choice_fn`; the slot is `${#argc_pair[@]}`. When a later slot's candidates depend on an earlier value, pass the stored element to a query helper, for example `2) _helper_pair_right "${argc_pair[0]}" ;;`. A free-form final notation (`rule-specification`, `expression`, `args`) is a slot with no source: return 0 there instead of reusing the previous slot's candidates.
 
 `argc_pair` accumulates across occurrences: for a repeatable fixed arity use `slot=$(( (${#argc_pair[@]} - 1) % 2 + 1 ))`; when the final notation is optional, set `start` to the index of the option's last spelling in `argc__args` and use `slot=$(( ${#argc__args[@]} - start - 1 ))`.
 
@@ -190,7 +187,7 @@ _choice_archive_member() {
 }
 ```
 
-The archive comes from the `archive` positional; resolve a leading `-` and a missing `.zip` before listing. For a source that switches on an earlier positional, see `7z.sh:102`.
+`unzip.sh` binds this shape; `7z.sh:102` switches on an earlier positional.
 
 ## Values from the nearest project file
 
@@ -209,7 +206,7 @@ _choice_run() {
 }
 ```
 
-Parse only; never execute the project's tools. `node.sh` and `tsx.sh` query the same scripts, and `make.sh:193` parses the makefiles a plain invocation would read instead of executing them.
+Parse only; never execute the project's tools (`make.sh:193` parses the makefiles a plain invocation would read instead).
 
 ## Word with a literal prefix
 
@@ -229,7 +226,7 @@ _choice_header() {
 }
 ```
 
-Excerpt: the rest of `_choice_header` is a static header table. Pair `prefix=` with `filter=` so the `@` is reinserted; `fd.sh` uses the same split for `!user`. A symbol such as `+toolchain` is declared in SPEC with `@meta symbol`, not split here.
+Pair `prefix=` with `filter=` so the `@` is reinserted; `fd.sh` uses the same split for `!user`. A symbol such as `+toolchain` is declared in SPEC with `@meta symbol`, not split here.
 
 ## Shared function across options
 
@@ -256,4 +253,4 @@ _choice_aichat_list() {
 }
 ```
 
-`argc__option` names the option being completed; map it to the matching query. Return 0 for anything else; the root command needs no `command -v` probe (`<SKILL_ROOT>/references/compgen.md` §1).
+`argc__option` names the option being completed; map it to the matching query and return 0 for anything else. No probe on the root command (`<SKILL_ROOT>/references/compgen.md` §1).

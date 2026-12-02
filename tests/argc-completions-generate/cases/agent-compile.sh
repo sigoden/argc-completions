@@ -18,6 +18,7 @@ doc_contains "$doc" \
     "<SKILL_ROOT>/references/fragment-schema.md" \
     "scripts/normalize-description.sh --choice" \
     "machine-local path" \
+    "Never rephrase" \
     "The validator rejects a description" \
     'jq -L "<SKILL_ROOT>/scripts" -e -f "<SKILL_ROOT>/scripts/validate-fragment.jq"' \
     "fragment-hash.sh" \
@@ -39,7 +40,8 @@ doc_contains "$doc" \
     "Invoke command" \
     "cargo audit bin --help" \
     "man cargo-audit-bin" \
-    'Never rewrite `path`'
+    'Never rewrite `path`' \
+    "records the actual successful expression"
 
 # The orchestrator owns the retry and the parent handoff.
 doc_contains "$doc" \
@@ -48,8 +50,7 @@ doc_contains "$doc" \
     "single-line shell expression" \
     "capture_source_command" \
     "deterministic" \
-    "side-effect-free" \
-    "records the actual success"
+    "side-effect-free"
 
 # The agent never re-reads what it was given, and never invents a description.
 doc_contains "$doc" \
@@ -79,11 +80,10 @@ doc_contains "$doc" \
     "**Notation modifiers**" \
     "only on the final notation" \
     "never for a multi-value notation" \
-    '`required` stays in the field but is never rendered' \
-    'never put a modifier inside it' \
-    '"notations": ["<script>", "<args*>"]'
+    'never put a modifier inside it'
 
-# Node fields, in the order the contract documents them.
+# Node fields, in the order the contract documents them, plus the per-kind key
+# set and the two pointers that keep the long-tail procedures out of this file.
 doc_contains "$doc" \
     "### 3.1 Node fields" \
     "### 3.2 Descriptions" \
@@ -91,18 +91,26 @@ doc_contains "$doc" \
     "### 3.4 Values and notations" \
     "### 3.5 Enumerations" \
     "### 3.6 Repeats, prefixes, delimiters" \
-    "### 3.7 Flags" \
-    "### 3.8 Options" \
-    "### 3.9 Positional arguments" \
-    "### 3.10 Terminated values" \
-    "### 3.11 Context diff" \
-    "### 3.12 Source and escaping" \
-    "### 3.13 Shared help (subcommands without their own help)"
+    "### 3.7 Flags, options, positional arguments" \
+    "### 3.8 Terminated values" \
+    "### 3.9 Context diff" \
+    "### 3.10 Shared help"
 
-# Shared help: compare with the parent, never read a sibling, never report a
-# missing shared help as a failure.
 doc_contains "$doc" \
+    "<SKILL_ROOT>/references/compile-edge-cases.md" \
+    "§Terminated values" \
+    "§Shared help"
+
+# The long-tail procedures live in the edge-case reference;
+# references/compile-edge-cases.md is loaded only through those two pointers, so
+# a normal node never pays for them.
+doc_lacks "$doc" \
     'help_files_equal "$parent_txt" "$help_txt"' \
+    '"<args*>"'
+
+# Shared help stays a triggered mode in the contract: the parent page is the
+# only off-scope read, and a missing section is never a failure.
+doc_contains "$doc" \
     "Parent help command" \
     "never read a sibling entry" \
     "shared-help-missing" \

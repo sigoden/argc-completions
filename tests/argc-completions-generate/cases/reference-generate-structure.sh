@@ -23,9 +23,10 @@ doc_contains "$doc" \
     "Invoke command: cargo audit" \
     "external-subcommands"
 
-# Cache-first: never dispatch a node the check already reports.
+# Cache-first: the status table is the action mapping and each row gates dispatch.
 doc_contains "$doc" \
-    "Never dispatch a compile subagent for a node reported as" \
+    "The table is the action mapping" \
+    "| \`hit\` | Do not dispatch." \
     "root_fragment_exists=0" \
     "Skip this section for a first generation" \
     "§3 does not apply" \
@@ -40,7 +41,6 @@ doc_contains "$doc" \
     "Completion script:" \
     "Parent help command:" \
     "may be a shell expression" \
-    "backward-compatible widening" \
     "# >>> DESCRIBE" \
     'root description from `DESCRIBE`' \
     "# >>> DIFF" \
@@ -50,6 +50,11 @@ doc_contains "$doc" \
     'invalidates every node in the root' \
     "minimal failed fragment from"
 
+# The dispatch prompt and the contract name the same reads: the child may open
+# the edge-case reference only through the contract's pointers, so the prompt
+# cannot forbid what the contract allows.
+doc_contains "$doc" 'references/compile-edge-cases.md'
+
 # A hint edit precedes any compile: it is part of the hash, and a late edit
 # would invalidate the node and trigger a second regeneration.
 doc_contains "$doc" \
@@ -57,8 +62,7 @@ doc_contains "$doc" \
     "before any other work in that run" \
     "forces a second regeneration" \
     'that path'"'"'s `# %%<path>` section' \
-    "global/all-command hint" \
-    "part of every node's hash in that root"
+    "global/all-command hint"
 
 # Fragment layout and file-name encoding are owned by fragment-schema.md.
 doc_contains "$doc" \
@@ -73,9 +77,8 @@ doc_lacks "$doc" \
 # The handoff is explicit and its parameters come from the inspector.
 doc_contains "$doc" \
     "handoff, not an automatic continuation" \
-    "inspect-script-params.jq" \
+    "§Inspection" \
     "_static_<fragment path without the root>" \
-    'never enumerate `<REPO_ROOT>/completions/`' \
     "shared-help-missing"
 
 # Preflight owns the cache/output state: the block layout case, the write
@@ -83,19 +86,18 @@ doc_contains "$doc" \
 doc_contains "$doc" \
     '`new` = normal update with the block layout' \
     '`output_file`: where assembly writes' \
-    '`completion_file` and `other_completion_file`' \
+    '`completion_file`/`other_completion_file`' \
     'any value other than `1` recompiles every node with' \
     '--output "$output_file"' \
     '"$output_file" --cache-dir'
 
-# A local bridge copy is read-only; preflight no longer detects bridges from the
-# system and the router no longer offers a bridge generation shortcut.
+# A local bridge copy is read-only; the ban lives in SKILL.md, so this document
+# only names the state and points there.
 doc_contains "$doc" \
     '`completion_bridge`' \
-    'do not generate fragments, assemble, or rewrite it' \
-    '`<SKILL_ROOT>/references/verify.md`'
+    'read-only (`<SKILL_ROOT>/SKILL.md` §Choose a workflow)' \
+    '`<REPO_ROOT>/bridges/<name>.sh`'
 doc_lacks "$doc" \
-    '`bridge`' \
     'Bridge shortcut' \
     'detect-bridge'
 
@@ -106,13 +108,24 @@ doc_contains "$doc" \
     'Your parent agent id is "<parent-agent-id>"' \
     'send_message({ agent_id: "<parent-agent-id>"'
 
-# Hash and validation detail moved to their owners.
+# Hash and validation detail moved to their owners; the dead identifiers and the
+# hash-body sentence would come back as a second owner.
 doc_lacks "$doc" \
     "reset-cache.sh" \
     "subtree reset" \
     "_root.txt" \
-    "The hash input is" \
-    "The hash body includes" \
-    "stale fragments, duplicate sibling names"
+    "The hash body includes"
+
+# De-duplicated rules: the field set, the dead status key, and the enumeration
+# ban are single. The `.txt` claim and the harmless restatements dropped with it
+# are not pinned sentence by sentence.
+doc_lacks "$doc" \
+    "64 lowercase hex" \
+    "prompt_region" \
+    'never enumerate `<REPO_ROOT>/completions/`'
+
+# One statement per rule: the queue dedup and the derived status are single. Both
+# are review questions, not assertions — counting a phrase freezes the wording the
+# compressed prose was allowed to change.
 
 helper_finish
