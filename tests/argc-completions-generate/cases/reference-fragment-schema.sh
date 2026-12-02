@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# references/fragment-schema.md: notation modifiers, choices objects, no value_type.
+# references/fragment-schema.md: layout, field rules, and the pointers to the
+# owners of the rules that moved into scripts or the compile contract.
 
 set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/helper.sh"
@@ -13,12 +14,26 @@ doc_contains "$doc" \
     'profile%3Amem.json' \
     '"notes": "help unavailable"'
 
+# Both examples are copied by a repair pass, so both must pass the validator:
+# the full shape and the minimal failed fragment.
+example="$TMP_DIR/schema-example.json"
+failed="$TMP_DIR/schema-failed.json"
+gawk '/^```json$/ { inside = 1; next } inside && /^```$/ { exit } inside { print }' \
+    "$doc" >"$example"
+gawk '/"notes": "help unavailable"/ { sub(/^ +/, ""); print; exit }' \
+    "$doc" >"$failed"
+check "schema example passes the validator" \
+    jq_skill_file "$example" -e -f "$NATIVE_SCRIPTS/validate-fragment.jq" \
+    --arg key 'demo|remote'
+check "minimal failed fragment passes the validator" \
+    jq_skill_file "$failed" -e -f "$NATIVE_SCRIPTS/validate-fragment.jq" \
+    --arg key 'demo|remote|add'
+
 # Names: any count and any order, with duplicates rejected. A positive spelling
 # and its negated form are two items, never two names of one item.
 doc_contains "$doc" \
     'One or more names for a flag/option' \
-    'Any count and any order are accepted' \
-    'rejects an empty list, a duplicate name' \
+    'any count and any order are accepted' \
     '`prefixed: true` still takes exactly one literal prefix' \
     'A positive spelling and its negated form are two parameters, not two names of one parameter' \
     'rejects `names` containing both `--x` and `--no-x`'
@@ -29,12 +44,17 @@ doc_contains "$doc" \
     'arg `notation` never carries one' \
     "colon-introduced comma list"
 
-# Descriptions: one sentence, kept whole.
+# Description rules live in the shared jq module; the schema points at it
+# instead of restating the pipeline, the terminator table, or path stripping.
 doc_contains "$doc" \
-    'A terminator (`.` `!` `?`) ends a sentence only when' \
-    'Skip `e.g.`, `i.e.`, `etc.`, `vs.`, `cf.`, `approx.`' \
-    'CJK terminators (`。` `！` `？`) always end a sentence' \
-    'drop the terminator that ends the kept sentence'
+    '<SKILL_ROOT>/scripts/description-rules.jq' \
+    '<SKILL_ROOT>/scripts/normalize-description.sh' \
+    'keeps only the first sentence'
+doc_lacks "$doc" \
+    '`cf.`' \
+    'CJK terminators' \
+    'backward-compatible widening' \
+    'bash -c'
 
 # Choices are objects and generate STATIC functions.
 doc_contains "$doc" \
@@ -54,26 +74,24 @@ doc_contains "$doc" \
 doc_contains "$doc" \
     '"section": "<name>"' \
     'A terminated arg renders as `<name>~` alone' \
-    'A terminated arg skips all of them' \
+    '<SKILL_ROOT>/references/compile-edge-cases.md' \
     '`hash`' \
     '"hash": ""' \
     "single-line shell expression" \
-    "bash -c" \
     "deterministic" \
     "side-effect-free" \
     "the hash covers exactly the canonical text" \
-    "a backward-compatible widening" \
     "SKILL_CACHE_VERSION" \
     "fragment-hash.sh" \
     "context that can change completion behavior" \
-    '`META` and `DESCRIBE` are context, not behavior' \
-    '`meta`, descriptions, aliases, and paths are excluded' \
-    'The `HINTS` half is the text resolved for that path'
+    'descriptions, aliases, and paths are excluded'
 
-# Hash mechanics live in fragment-hash.sh; the schema only states the contract.
+# Hash mechanics live in fragment-hash.sh and the cache contract; the schema
+# only states who computes the hash and what it covers.
 doc_lacks "$doc" \
     "NUL SKILL_CACHE_VERSION" \
-    "reach the hash only through"
+    "reach the hash only through" \
+    "The \`HINTS\` half is the text resolved for that path"
 
 # The DIFF is the only source of a binding or an override.
 doc_contains "$doc" \
