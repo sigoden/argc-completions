@@ -68,7 +68,7 @@ Read only what the current step needs; load a section with `grep -n '^##' <file>
 | `all` | Brand-new command (`existing=0`), end to end | `generate-structure` now; `add-choice-fns` + `compgen` after its verify | generate-structure -> one batched add-choice-fns pass -> verify |
 | `repair` | Verification failed after an edit | `<SKILL_ROOT>/references/verify.md` §Checks; `<SKILL_ROOT>/references/troubleshooting.md` | diagnose -> fix fragments or `CHOICES` -> assemble -> verify |
 
-Defer reading: `<SKILL_ROOT>/references/fragment-schema.md` for validating or repairing a fragment; `<SKILL_ROOT>/references/setup.md` before writing shell or when tools fail; `<SKILL_ROOT>/references/troubleshooting.md` after a failure; `<SKILL_ROOT>/agents/compile.md` only for the inline compile fallback.
+Defer reading: `<SKILL_ROOT>/references/fragment-schema.md` for validating or repairing a fragment; `<SKILL_ROOT>/references/setup.md` before writing shell or when tools fail; `<SKILL_ROOT>/references/troubleshooting.md` after a failure; `<SKILL_ROOT>/agents/compile.md` only for the inline compile fallback; `<SKILL_ROOT>/references/compile-edge-cases.md` only from that contract's §3.8/§3.10 triggers.
 
 ## Inspection
 
@@ -114,7 +114,7 @@ Read the authority file before working in its area.
 | Topic | Authority |
 |---|---|
 | Fragment layout, field semantics, description rules, meta keys | `<SKILL_ROOT>/references/fragment-schema.md`; `<SKILL_ROOT>/scripts/description-rules.jq` |
-| Compile child behavior, help scope, one node, shared help | `<SKILL_ROOT>/agents/compile.md` |
+| Compile child behavior, help scope, one node, shared help | `<SKILL_ROOT>/agents/compile.md`; `<SKILL_ROOT>/references/compile-edge-cases.md` for terminated values and shared help |
 | Cache contents, hashes, lifecycle, checks, retry, finalize, full-root deletion | `<SKILL_ROOT>/references/generate-structure.md` §2–3, §6–7, §9; `<SKILL_ROOT>/scripts/fragment-hash.sh`, `<SKILL_ROOT>/scripts/check-fragment.sh`, `<SKILL_ROOT>/scripts/finalize-cache.sh`, `<SKILL_ROOT>/scripts/delete-cache.sh` |
 | Choice bindings, naming, assemble/test loop | `<SKILL_ROOT>/references/add-choice-fns.md` |
 | Candidate protocol, context variables, split model, debugging | `<SKILL_ROOT>/references/compgen.md` |

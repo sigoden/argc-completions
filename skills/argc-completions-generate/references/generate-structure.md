@@ -196,7 +196,7 @@ After validation, enqueue **every** path in `subcommands`, not only `todo` ones.
 Failure handling:
 
 - Retry a failed node once, with the error text appended to the prompt. This is the only retry; a child never retries internally.
-- A node warning `shared-help-missing` is `succeeded` with `items: []`: keep it, do not retry, report it as `succeeded`, never `failed` (`<SKILL_ROOT>/agents/compile.md` §3.13). Its `shared-help` warning is informational.
+- A node warning `shared-help-missing` is `succeeded` with `items: []`: keep it, do not retry, report it as `succeeded`, never `failed` (`<SKILL_ROOT>/references/compile-edge-cases.md` §Shared help). Its `shared-help` warning is informational.
 - If the retry still leaves no fragment, write the minimal failed fragment from `<SKILL_ROOT>/references/fragment-schema.md` (empty hash). A child normally writes its own, so never overwrite an existing one. Its `source.kind: none` makes finalize derive `failed`; do not write the status yourself.
 - If a fragment exists but its parent entry still says `todo`, validate it and continue; finalize recomputes the status from `source.kind`.
 
