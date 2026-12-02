@@ -176,7 +176,7 @@ Do not poll a compile child with `sleep`, `ls`, or `test -f`; the runtime delive
 
 ## 6. Queue, recursion, and node failures
 
-Start by enqueueing the root path. Process breadth-first with 4–6 concurrent compile subagents, depth 6, and a 200-node limit.
+Start by enqueueing the root path. Process breadth-first with 4–6 concurrent compile subagents until the queue is empty.
 
 After each child result, validate the fragment and enqueue its declared children. For an existing cache, each child gets its own check (§3).
 
