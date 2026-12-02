@@ -18,6 +18,7 @@ doc_contains "$doc" \
     "<SKILL_ROOT>/references/fragment-schema.md" \
     "scripts/normalize-description.sh --choice" \
     "machine-local path" \
+    "Never rephrase" \
     "The validator rejects a description" \
     'jq -L "<SKILL_ROOT>/scripts" -e -f "<SKILL_ROOT>/scripts/validate-fragment.jq"' \
     "fragment-hash.sh" \

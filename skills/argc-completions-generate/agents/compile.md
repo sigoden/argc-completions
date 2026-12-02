@@ -136,7 +136,7 @@ Every description field (fragment, subcommand, flag, option, arg, and each `choi
 printf '%s\n' "$raw_text" | bash <SKILL_ROOT>/scripts/normalize-description.sh --choice '<value>' ...
 ```
 
-Pass one `--choice` per static `choices` value of that item (none when there are no choices). Use its output verbatim; empty output is valid. Feed raw text through a quoted variable or here-doc so backticks and `$` stay literal. Example: `Draw border around the input section [rounded|sharp|none] (default: rounded)` with three `--choice` values becomes `Draw border around the input section (default: rounded)`. §5 rejects a description that still breaks `<SKILL_ROOT>/references/fragment-schema.md` §Rules.
+Pass one `--choice` per static `choices` value of that item (none when there are no choices). Use its output verbatim; empty output is valid. Never rephrase: the normalizer only cuts, so the wording stays the help text's own. Feed raw text through a quoted variable or here-doc so backticks and `$` stay literal. Example: `Draw border around the input section [rounded|sharp|none] (default: rounded)` with three `--choice` values becomes `Draw border around the input section (default: rounded)`. §5 rejects a description that still breaks `<SKILL_ROOT>/references/fragment-schema.md` §Rules.
 
 ### 3.3 Names
 

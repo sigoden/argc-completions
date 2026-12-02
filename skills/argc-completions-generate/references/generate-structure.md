@@ -150,7 +150,7 @@ The full contract is `<SKILL_ROOT>/agents/compile.md`; the child alone fetches h
 
 ```text
 You are compiling one command node for the argc-completions-generate skill.
-Read <SKILL_ROOT>/agents/compile.md and follow it exactly. It is the whole contract; open <SKILL_ROOT>/references/fragment-schema.md only on the validator failure it describes. Load nothing else from the skill.
+Read <SKILL_ROOT>/agents/compile.md and follow it exactly. It is the whole contract; open <SKILL_ROOT>/references/fragment-schema.md only on the validator failure it describes, and <SKILL_ROOT>/references/compile-edge-cases.md only from the §3.8/§3.10 pointers there. Load nothing else from the skill.
 
 Command path: demo remote add
 Cache directory: <REPO_ROOT>/cache/compile/demo

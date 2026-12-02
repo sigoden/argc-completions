@@ -133,6 +133,8 @@ assert_docs_lack "docs leave the candidate sort locale to the scripts" 'LC_ALL=C
 # scripts/lib.sh keeps the maintainer note; only the documents drop the copy.
 assert_docs_lack "docs do not explain hash widening" 'backward-compatible widening' \
     "${skill_docs[@]}"
+assert_docs_lack "docs leave word splitting to bash" 'COMP_WORDBREAKS' \
+    "${skill_docs[@]}"
 
 # The helper reference lives in the library now, so the docs must point at the
 # live file and the file must keep the indexed sections the workflow reads.

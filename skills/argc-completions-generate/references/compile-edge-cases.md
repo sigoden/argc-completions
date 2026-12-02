@@ -4,7 +4,7 @@ Two long-tail procedures of the compile contract. `<SKILL_ROOT>/agents/compile.m
 
 ## Terminated values (`~`)
 
-Set `terminated` only when:
+The trigger is `<SKILL_ROOT>/agents/compile.md` §3.8; the procedure per trigger:
 
 - the context `DIFF` has `terminated: false => true`: keep its `choice_fn`, clear `repeatable` and `delimiter`, and keep the help-derived `prefixed` (skip with `context-terminated-conflict <key>` if prefixed must be cleared); or
 - in one value sequence, a command-family parameter (`COMMAND`, `CMD`, `PROGRAM`, `PROG`, `EXEC`, `SCRIPT`, case-insensitive) is followed by optional/variadic args (`[...]`, `...`, `args`/`arguments`/`ARGS`, or a "multiple" note). Mark the parameter that owns the args: an option keeps every notation and marks its final args notation (`"notations": ["<script>", "<args*>"]`); a separate args positional gets `terminated: true` and its bare notation.

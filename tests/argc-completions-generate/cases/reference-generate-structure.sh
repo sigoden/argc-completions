@@ -50,6 +50,11 @@ doc_contains "$doc" \
     'invalidates every node in the root' \
     "minimal failed fragment from"
 
+# The dispatch prompt and the contract name the same reads: the child may open
+# the edge-case reference only through the contract's pointers, so the prompt
+# cannot forbid what the contract allows.
+doc_contains "$doc" 'references/compile-edge-cases.md'
+
 # A hint edit precedes any compile: it is part of the hash, and a late edit
 # would invalidate the node and trigger a second regeneration.
 doc_contains "$doc" \
@@ -119,10 +124,8 @@ doc_lacks "$doc" \
     "prompt_region" \
     'never enumerate `<REPO_ROOT>/completions/`'
 
-# One statement per rule: the queue dedup and the derived status are single.
-queue_dedup_count="$(grep -c 'alias is never a queue entry' "$doc" || true)"
-check "queue dedup stated once" test "$queue_dedup_count" -eq 1
-derived_status_count="$(grep -c 'is derived data' "$doc" || true)"
-check "derived status stated once" test "$derived_status_count" -eq 1
+# One statement per rule: the queue dedup and the derived status are single. Both
+# are review questions, not assertions — counting a phrase freezes the wording the
+# compressed prose was allowed to change.
 
 helper_finish

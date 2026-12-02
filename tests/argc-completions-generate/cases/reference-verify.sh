@@ -43,10 +43,12 @@ doc_contains "$doc" \
     '| Root description |' \
     'source.kind: none` only warns'
 
-# Merged rows and the exit-status rule live in the header, not in a Summary row.
+# Merged rows and the exit-status rule live in the header, not in a Summary row;
+# a Summary row would restate the exit status the header owns.
 doc_contains "$doc" \
     'Block content and fidelity' \
     'never generates fragments' \
     '`--help` lists every option'
+doc_lacks "$doc" '| Summary |'
 
 helper_finish

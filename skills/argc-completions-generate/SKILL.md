@@ -49,7 +49,7 @@ command eval "$(argc --argc-eval "$0" "$@")"
 
 ## Choose a workflow
 
-A brand-new command defaults to `all`; updates and new subcommands use `generate-structure`.
+Pick the smallest workflow: a brand-new command defaults to `all`; updates and new subcommands use `generate-structure`.
 
 A non-empty preflight `completion_bridge` means the script is a copy of `<REPO_ROOT>/bridges/<name>.sh`. Do not generate fragments, assemble, or rewrite it; verify it as-is (`<SKILL_ROOT>/references/verify.md`).
 
@@ -79,11 +79,13 @@ jq -r -f <SKILL_ROOT>/scripts/inspect-script-params.jq /tmp/export.json
 
 These summaries and `<SKILL_ROOT>/scripts/validate-fragment.jq` are authoritative; for any other field, read `<SKILL_ROOT>/references/fragment-schema.md`. Keep stdout and stderr separate while probing: `argc --argc-export` and `argc --argc-compgen` write diagnostics to stderr, so `cmd 2>&1 | jq` breaks parsing.
 
-Inspect one block at a time; `bash -n`, block order, tag checks, and the export check belong to `<SKILL_ROOT>/scripts/verify-completion.sh`:
+Inspect one block at a time:
 
 ```sh
 bash <SKILL_ROOT>/scripts/assemble.sh <root> --cache-dir <REPO_ROOT>/cache/compile/<root> --dump-spec
 ```
+
+`bash -n`, block order, tag checks, and the export check belong to `<SKILL_ROOT>/scripts/verify-completion.sh`.
 
 ## Invariants
 
@@ -97,6 +99,8 @@ bash <SKILL_ROOT>/scripts/assemble.sh <root> --cache-dir <REPO_ROOT>/cache/compi
 - Assemble only when no node is `todo` and every `choice_fn` has a definition (`<SKILL_ROOT>/references/generate-structure.md` §8).
 
 ## Rule ownership
+
+Read the authority file before working in its area.
 
 | Topic | Authority |
 |---|---|

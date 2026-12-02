@@ -128,7 +128,7 @@ check_rejects "validator names the field a flag must omit" \
 
 fragment_with_items "$kind_errors" '[{"kind": "option", "names": ["--probe"], "notations": ["<V>"], "choices": [], "choice_fn": null, "repeatable": false, "prefixed": false, "delimiter": ",", "description": "Probe"}]'
 check_rejects "validator explains a delimiter without repeatable" \
-    "delimiter must be one of" validate_fragment "$kind_errors/_root.json"
+    "requires repeatable: true" validate_fragment "$kind_errors/_root.json"
 
 fragment_with_items "$kind_errors" '[{"kind": "arg", "name": "probe", "repeatable": false, "notation": "<V>", "choices": [], "choice_fn": null, "delimiter": null, "description": "Probe"}]'
 check_rejects "validator requires required on an arg" \
@@ -144,7 +144,7 @@ check_rejects "validator names the allowed kinds" \
 
 fragment_with_items "$kind_errors" '[{"kind": "option", "names": ["--probe"], "notations": ["<A>", "<B>"], "choices": [], "choice_fn": null, "repeatable": false, "prefixed": true, "delimiter": null, "description": "Probe"}]'
 check_rejects "validator rejects a prefixed option with two notations" \
-    "prefixed must be a boolean" validate_fragment "$kind_errors/_root.json"
+    "at most one notation" validate_fragment "$kind_errors/_root.json"
 
 # An empty value shape stays valid: a flag may carry an empty notations list,
 # because the per-kind rules check the value where the old chain did.
