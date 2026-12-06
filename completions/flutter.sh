@@ -5,10 +5,10 @@
 # @describe Manage your Flutter app development
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose                            Noisy logging, including all shell commands executed
-# @option -d --device-id[?`_choice_device_id`]  Target device id or name (prefixes allowed)
+# @option -d --device-id                        Target device id or name (prefixes allowed)
 # @flag --version                               Reports the version of this tool
 # @flag --enable-analytics                      Enable telemetry reporting each time a flutter or dart command runs
-# @flag --disable-analytics                     Disable telemetry reporting each time a flutter or dart command runs, until it is re-enabled
+# @flag --disable-analytics                     Disable analytics reporting each time a flutter or dart command runs, until it is re-enabled
 # @flag --suppress-analytics                    Suppress analytics reporting for the current CLI invocation
 
 # {{ flutter bash-completion
@@ -157,7 +157,7 @@ precache() {
 # }} flutter precache
 
 # {{ flutter upgrade
-# @cmd Upgrade your Flutter development environment
+# @cmd Upgrade your Flutter installation
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose                            Noisy logging, including all shell commands executed
 # @option -d --device-id[?`_choice_device_id`]  Target device id or name (prefixes allowed)
@@ -484,7 +484,7 @@ create() {
 # }} flutter create
 
 # {{ flutter drive
-# @cmd Builds and installs the app, and runs a Dart program that connects to the app, often to run externally facing integration tests, such as with package:test and package:flutter_driver
+# @cmd Builds and installs the app, and runs a Dart program that connects to the app
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose                            Noisy logging, including all shell commands executed
 # @option -d --device-id[?`_choice_device_id`]  Target device id or name (prefixes allowed)
@@ -560,7 +560,7 @@ drive() {
 # }} flutter drive
 
 # {{ flutter gen-l10n
-# @cmd Generate localizations for the current project
+# @cmd Generate localizations
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose                            Noisy logging, including all shell commands executed
 # @option -d --device-id[?`_choice_device_id`] <device-id>  Target device id or name (prefixes allowed)
@@ -741,7 +741,7 @@ pub::global() {
 # @option -x --executable <executable>          Executable(s) to place on PATH
 # @flag --overwrite                             Overwrite executables from other packages with the same name
 # @option -u --hosted-url <url>                 A custom pub server URL for the package
-# @arg package! <package>
+# @arg package![?`_choice_pub_global_package`] <package>
 # @arg version-constraint <version-constraint>
 pub::global::activate() {
     :;
@@ -771,7 +771,7 @@ pub::global::list() {
 # @flag --enable-asserts                        Enable assert statements
 # @flag --no-enable-asserts                     Enable assert statements
 # @option --enable-experiment <experiment>      Runs the executable in a VM with the given experiments enabled
-# @arg package_executable! <package:executable>
+# @arg package_executable![?`_choice_pub_global_run_package_executable`] <package:executable>
 # @arg args* <args>
 pub::global::run() {
     :;
@@ -816,369 +816,11 @@ pub::outdated() {
 
 # {{{ flutter pub pub
 # @cmd Pass the remaining arguments to Dart's "pub" tool
-# @flag -h --help                               Print this usage information
-# @flag -v --verbose                            Print detailed logging
-# @flag --color                                 Use colors in terminal output
-# @flag --no-color                              Use colors in terminal output
-# @option -C --directory <dir>                  Run the subcommand in the directory
+# @arg args~[?`_choice_pub_pub`]
 pub::pub() {
     :;
 }
 # }}} flutter pub pub
-
-# {{{{ flutter pub pub add
-# @cmd Add dependencies to pubspec.yaml
-# @flag -h --help                               Print this usage information
-# @flag --offline                               Use cached packages instead of accessing the network
-# @flag --no-offline                            Use cached packages instead of accessing the network
-# @flag -n --dry-run                            Report what dependencies would change but don't change any
-# @option -C --directory <dir>                  Run this in the directory <dir>
-# @flag --example                               Also update dependencies in example/ after modifying pubspec.yaml in the root package (if it exists)
-# @flag --no-example                            Also update dependencies in example/ after modifying pubspec.yaml in the root package (if it exists)
-# @arg package* <package>
-pub::pub::add() {
-    :;
-}
-# }}}} flutter pub pub add
-
-# {{{{ flutter pub pub bump
-# @cmd Increases the version number of the current package
-# @flag -h --help                               Print this usage information
-pub::pub::bump() {
-    :;
-}
-# }}}} flutter pub pub bump
-
-# {{{{{ flutter pub pub bump major
-# @cmd Increment the major version number (e.g. 3.1.2 -> 4.0.0)
-# @flag -h --help                               Print this usage information
-# @flag -n --dry-run                            Report what would change, but don't change anything
-pub::pub::bump::major() {
-    :;
-}
-# }}}}} flutter pub pub bump major
-
-# {{{{{ flutter pub pub bump minor
-# @cmd Increment the minor version number (e.g. 3.1.2 -> 3.2.0)
-# @flag -h --help                               Print this usage information
-# @flag -n --dry-run                            Report what would change, but don't change anything
-pub::pub::bump::minor() {
-    :;
-}
-# }}}}} flutter pub pub bump minor
-
-# {{{{{ flutter pub pub bump patch
-# @cmd Increment the patch version number (e.g. 3.1.2 -> 3.1.3)
-# @flag -h --help                               Print this usage information
-# @flag -n --dry-run                            Report what would change, but don't change anything
-pub::pub::bump::patch() {
-    :;
-}
-# }}}}} flutter pub pub bump patch
-
-# {{{{{ flutter pub pub bump breaking
-# @cmd Increment to the next breaking version (e.g. 0.1.2 -> 0.2.0)
-# @flag -h --help                               Print this usage information
-# @flag -n --dry-run                            Report what would change, but don't change anything
-pub::pub::bump::breaking() {
-    :;
-}
-# }}}}} flutter pub pub bump breaking
-
-# {{{{ flutter pub pub cache
-# @cmd Work with the system cache
-# @flag -h --help                               Print this usage information
-pub::pub::cache() {
-    :;
-}
-# }}}} flutter pub pub cache
-
-# {{{{{ flutter pub pub cache add
-# @cmd Install a package
-# @flag -h --help                               Print this usage information
-# @flag --all                                   Install all matching versions
-# @option -v --version <constraint>             Version constraint
-# @arg package! <package>
-pub::pub::cache::add() {
-    :;
-}
-# }}}}} flutter pub pub cache add
-
-# {{{{{ flutter pub pub cache clean
-# @cmd Clears the global PUB_CACHE
-# @flag -h --help                               Print this usage information
-# @flag -f --force                              Don't ask for confirmation
-pub::pub::cache::clean() {
-    :;
-}
-# }}}}} flutter pub pub cache clean
-
-# {{{{{ flutter pub pub cache repair
-# @cmd Reinstall cached packages
-# @flag -h --help                               Print this usage information
-# @flag --all                                   Repair all cached packages instead of only packages in the current pubspec.lock
-pub::pub::cache::repair() {
-    :;
-}
-# }}}}} flutter pub pub cache repair
-
-# {{{{{ flutter pub pub cache gc
-# @cmd Prunes unused packages from the system cache
-# @flag -h --help                               Print this usage information
-# @flag -f --force                              Prune cache without confirmation
-# @flag --collect-recent                        Also delete recent files
-# @flag --dry-run                               Print list of files that would be deleted
-pub::pub::cache::gc() {
-    :;
-}
-# }}}}} flutter pub pub cache gc
-
-# {{{{ flutter pub pub deps
-# @cmd Print package dependencies
-# @flag -h --help                               Print this usage information
-# @option -s --style[compact|tree|list]         How output should be displayed
-# @flag --dev                                   Whether to include dev dependencies
-# @flag --no-dev                                Whether to include dev dependencies
-# @flag --executables                           List all available executables
-# @flag --json                                  Output dependency information in a json format
-# @option -C --directory <dir>                  Run this in the directory <dir>
-pub::pub::deps() {
-    :;
-}
-# }}}} flutter pub pub deps
-
-# {{{{ flutter pub pub downgrade
-# @cmd Downgrade the current package's dependencies to oldest versions
-# @flag -h --help                               Print this usage information
-# @flag --offline                               Use cached packages instead of accessing the network
-# @flag --no-offline                            Use cached packages instead of accessing the network
-# @flag -n --dry-run                            Report what dependencies would change but don't change any
-# @flag --example                               Also run in example/ (if it exists)
-# @flag --no-example                            Also run in example/ (if it exists)
-# @option -C --directory <dir>                  Run this in the directory <dir>
-# @flag --tighten                               Updates lower bounds in pubspec.yaml to match the resolved version
-# @arg dependencies* <dependencies>
-pub::pub::downgrade() {
-    :;
-}
-# }}}} flutter pub pub downgrade
-
-# {{{{ flutter pub pub global
-# @cmd Work with global packages
-# @flag -h --help                               Print this usage information
-pub::pub::global() {
-    :;
-}
-# }}}} flutter pub pub global
-
-# {{{{{ flutter pub pub global activate
-# @cmd Make a package's executables globally available
-# @flag -h --help                               Print this usage information
-# @option -s --source[git|hosted|path]          The source used to find the package
-# @option --git-path <path>                     Path of git package in repository
-# @option --git-ref <ref>                       Git branch or commit to be retrieved
-# @flag --no-executables                        Do not put executables on PATH
-# @option -x --executable <executable>          Executable(s) to place on PATH
-# @flag --overwrite                             Overwrite executables from other packages with the same name
-# @option -u --hosted-url <url>                 A custom pub server URL for the package
-# @arg package! <package>
-# @arg version-constraint <version-constraint>
-pub::pub::global::activate() {
-    :;
-}
-# }}}}} flutter pub pub global activate
-
-# {{{{{ flutter pub pub global deactivate
-# @cmd Remove a previously activated package
-# @flag -h --help                               Print this usage information
-# @arg package![?`_choice_pub_global_package`] <package>
-pub::pub::global::deactivate() {
-    :;
-}
-# }}}}} flutter pub pub global deactivate
-
-# {{{{{ flutter pub pub global list
-# @cmd List globally activated packages
-# @flag -h --help                               Print this usage information
-pub::pub::global::list() {
-    :;
-}
-# }}}}} flutter pub pub global list
-
-# {{{{{ flutter pub pub global run
-# @cmd Run an executable from a globally activated package
-# @flag -h --help                               Print this usage information
-# @flag --enable-asserts                        Enable assert statements
-# @flag --no-enable-asserts                     Enable assert statements
-# @option --enable-experiment <experiment>      Runs the executable in a VM with the given experiments enabled
-# @arg package_executable! <package:executable>
-# @arg args* <args>
-pub::pub::global::run() {
-    :;
-}
-# }}}}} flutter pub pub global run
-
-# {{{{ flutter pub pub get
-# @cmd Get the current package's dependencies
-# @flag -h --help                               Print this usage information
-# @flag --offline                               Use cached packages instead of accessing the network
-# @flag --no-offline                            Use cached packages instead of accessing the network
-# @flag -n --dry-run                            Report what dependencies would change but don't change any
-# @flag --enforce-lockfile                      Enforce pubspec.lock
-# @flag --example                               Also run in example/ (if it exists)
-# @flag --no-example                            Also run in example/ (if it exists)
-# @option -C --directory <dir>                  Run this in the directory <dir>
-pub::pub::get() {
-    :;
-}
-# }}}} flutter pub pub get
-
-# {{{{ flutter pub pub publish
-# @cmd Publish the current package to pub.dev
-# @flag -h --help                               Print this usage information
-# @flag -n --dry-run                            Validate but do not publish the package
-# @flag -f --force                              Publish without confirmation if there are no errors
-# @flag --skip-validation                       Publish without validation and resolution (this will ignore errors)
-# @option -C --directory <dir>                  Run this in the directory <dir>
-# @flag --ignore-warnings                       Do not treat warnings as fatal
-pub::pub::publish() {
-    :;
-}
-# }}}} flutter pub pub publish
-
-# {{{{ flutter pub pub outdated
-# @cmd Analyze your dependencies to find which ones can be upgraded
-# @flag -h --help                               Print this usage information
-# @flag --dependency-overrides                  Show resolutions with dependency_overrides
-# @flag --no-dependency-overrides               Show resolutions with dependency_overrides
-# @flag --dev-dependencies                      Take dev dependencies into account
-# @flag --no-dev-dependencies                   Take dev dependencies into account
-# @flag --json                                  Output the results using a json format
-# @flag --prereleases                           Include prereleases in latest version
-# @flag --no-prereleases                        Include prereleases in latest version
-# @flag --show-all                              Include dependencies that are already fulfilling --mode
-# @flag --no-show-all                           Include dependencies that are already fulfilling --mode
-# @flag --transitive                            Show transitive dependencies
-# @flag --no-transitive                         Show transitive dependencies
-# @option -C --directory <dir>                  Run this in the directory <dir>
-pub::pub::outdated() {
-    :;
-}
-# }}}} flutter pub pub outdated
-
-# {{{{ flutter pub pub remove
-# @cmd Removes dependencies from pubspec.yaml
-# @flag -h --help                               Print this usage information
-# @flag --offline                               Use cached packages instead of accessing the network
-# @flag --no-offline                            Use cached packages instead of accessing the network
-# @flag -n --dry-run                            Report what dependencies would change but don't change any
-# @flag --example                               Also update dependencies in example/ (if it exists)
-# @flag --no-example                            Also update dependencies in example/ (if it exists)
-# @option -C --directory <dir>                  Run this in the directory <dir>
-# @arg package+[?`_choice_pubspec_dependency`] <package>
-pub::pub::remove() {
-    :;
-}
-# }}}} flutter pub pub remove
-
-# {{{{ flutter pub pub unpack
-# @cmd Downloads a package and unpacks it in place
-# @flag -h --help                               Print this usage information
-# @flag -f --force                              Overwrite the target directory if it already exists
-# @flag --no-force                              Overwrite the target directory if it already exists
-# @option -o --output <dir>                     Download and extract the package in the specified directory
-# @arg package-name <package-name>
-pub::pub::unpack() {
-    :;
-}
-# }}}} flutter pub pub unpack
-
-# {{{{ flutter pub pub upgrade
-# @cmd Upgrade the current package's dependencies to latest versions
-# @flag -h --help                               Print this usage information
-# @flag --offline                               Use cached packages instead of accessing the network
-# @flag --no-offline                            Use cached packages instead of accessing the network
-# @flag -n --dry-run                            Report what dependencies would change but don't change any
-# @flag --tighten                               Updates lower bounds in pubspec.yaml to match the resolved version
-# @flag --unlock-transitive                     Also upgrades the transitive dependencies of the listed [dependencies]
-# @flag --major-versions                        Upgrades packages to their latest resolvable versions, and updates pubspec.yaml
-# @flag --example                               Also run in example/ (if it exists)
-# @flag --no-example                            Also run in example/ (if it exists)
-# @option -C --directory <dir>                  Run this in the directory <dir>
-# @arg package*[?`_choice_pubspec_dependency`] <package>
-pub::pub::upgrade() {
-    :;
-}
-# }}}} flutter pub pub upgrade
-
-# {{{{ flutter pub pub login
-# @cmd Log into pub.dev
-# @flag -h --help                               Print this usage information
-pub::pub::login() {
-    :;
-}
-# }}}} flutter pub pub login
-
-# {{{{ flutter pub pub logout
-# @cmd Log out of pub.dev
-# @flag -h --help                               Print this usage information
-pub::pub::logout() {
-    :;
-}
-# }}}} flutter pub pub logout
-
-# {{{{ flutter pub pub token
-# @cmd Manage authentication tokens for hosted pub repositories
-# @flag -h --help                               Print this usage information
-pub::pub::token() {
-    :;
-}
-# }}}} flutter pub pub token
-
-# {{{{{ flutter pub pub token list
-# @cmd List servers for which a token exists
-# @flag -h --help                               Print this usage information
-pub::pub::token::list() {
-    :;
-}
-# }}}}} flutter pub pub token list
-
-# {{{{{ flutter pub pub token add
-# @cmd Add an authentication token for a package repository
-# @flag -h --help                               Print this usage information
-# @option --env-var <VARIABLE>                  Read the secret token from this environment variable when making requests
-# @arg hosted-url! <hosted-url>
-pub::pub::token::add() {
-    :;
-}
-# }}}}} flutter pub pub token add
-
-# {{{{{ flutter pub pub token remove
-# @cmd Remove secret token for package repository at <hosted-url>
-# @flag -h --help                               Print this usage information
-# @flag --all                                   Remove all secret tokens
-# @arg hosted-url! <hosted-url>
-pub::pub::token::remove() {
-    :;
-}
-# }}}}} flutter pub pub token remove
-
-# {{{{ flutter pub pub workspace
-# @cmd Work with the pub workspace
-# @flag -h --help                               Print this usage information
-pub::pub::workspace() {
-    :;
-}
-# }}}} flutter pub pub workspace
-
-# {{{{{ flutter pub pub workspace list
-# @cmd List all packages in the workspace, and their directory
-# @flag -h --help                               Print this usage information
-# @flag --json                                  output information in a json format
-pub::pub::workspace::list() {
-    :;
-}
-# }}}}} flutter pub pub workspace list
 
 # {{{ flutter pub publish
 # @cmd Publish the current package to pub.dartlang.org
@@ -1216,7 +858,7 @@ pub::remove() {
 # @flag --no-enable-asserts                     Enable assert statements
 # @option --enable-experiment <experiment>      Runs the executable in a VM with the given experiments enabled
 # @option -C --directory <dir>                  Run this in the directory <dir>
-# @arg executable! <executable>
+# @arg executable![?`_choice_pub_run_executable`] <executable>
 # @arg arguments* <arguments>
 pub::run() {
     :;
@@ -1252,7 +894,7 @@ pub::token::list() {
 # @cmd Add an authentication token for a package repository
 # @flag -h --help                               Print this usage information
 # @option --env-var <VARIABLE>                  Read the secret token from this environment variable when making requests
-# @arg hosted-url! <hosted-url>
+# @arg hosted-url![?`_choice_pub_token_hosted_url`] <hosted-url>
 pub::token::add() {
     :;
 }
@@ -1262,7 +904,7 @@ pub::token::add() {
 # @cmd Remove secret token for package repository at <hosted-url>
 # @flag -h --help                               Print this usage information
 # @flag --all                                   Remove all secret tokens
-# @arg hosted-url! <hosted-url>
+# @arg hosted-url![?`_choice_pub_token_hosted_url`] <hosted-url>
 pub::token::remove() {
     :;
 }
@@ -1318,7 +960,7 @@ pub::version() {
 # }}} flutter pub version
 
 # {{ flutter run
-# @cmd Run your Flutter app on an attached device
+# @cmd Run your Flutter application on an attached device
 # @flag -h --help                               Print this usage information
 # @flag --debug                                 Build a debug version of your app (default mode)
 # @flag --profile                               Build a version of your app specialized for performance profiling
@@ -1426,7 +1068,7 @@ test_() {
 # }} flutter test
 
 # {{ flutter attach
-# @cmd Attach to a running app
+# @cmd Attach to a running Flutter application
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose*                           Noisy logging, including all shell commands executed
 # @option -d --device-id[?`_choice_device_id`]  Target device id or name (prefixes allowed)
@@ -1629,7 +1271,7 @@ screenshot() {
 # }} flutter screenshot
 
 # {{ flutter symbolize
-# @cmd Symbolize a stack trace from an AOT-compiled Flutter app
+# @cmd Symbolize a stack trace from an AOT-compiled app
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose                            Noisy logging, including all shell commands executed
 # @option -d --device-id[?`_choice_device_id`]  Target device id or name (prefixes allowed)
@@ -1647,7 +1289,7 @@ symbolize() {
 # }} flutter symbolize
 
 # {{ flutter widget-preview
-# @cmd Manage the widget preview environment
+# @cmd Manage your widget preview
 # @flag -h --help                               Print this usage information
 # @flag -v --verbose                            Noisy logging, including all shell commands executed
 # @option -d --device-id[?`_choice_device_id`]  Target device id or name (prefixes allowed)
@@ -1691,6 +1333,8 @@ widget-preview::start() {
 # <<< SPEC
 
 # >>> HINTS
+# %%flutter pub pub
+# - `flutter pub pub` is a passthrough wrapper for `dart pub`: do not crawl or mirror its help into a static subcommand tree. Keep this node as one terminated `args` argument bound to `_choice_pub_pub`, and delegate its candidates with `_argc_util_comp_subcommand 0 dart pub`.
 # <<< HINTS
 
 # >>> STATIC
@@ -1825,6 +1469,40 @@ _choice_pub_global_package() {
     flutter pub global list 2>/dev/null | gawk 'NF >= 2 { print $1 }'
 }
 
+_choice_pub_global_run_package_executable() {
+    _argc_util_comp_subcommand 0 dart pub global run
+}
+
+_choice_pub_pub() {
+    _argc_util_comp_subcommand 0 dart pub
+}
+
+_choice_pub_run_executable() {
+    if command -v openssl >/dev/null 2>&1; then
+        _argc_util_cache 60 _helper_pub_run_executables "flutter_pub_run_executables:$PWD"
+    else
+        _helper_pub_run_executables
+    fi
+}
+
+_choice_pub_token_hosted_url() {
+    flutter pub token list 2>/dev/null |
+        _argc_util_strip_ansi |
+        gawk '
+            {
+                remaining = $0
+                while (match(remaining, /https?:\/\/[^[:space:]]+/)) {
+                    start = RSTART
+                    size = RLENGTH
+                    url = substr(remaining, start, size)
+                    sub(/[),.;]+$/, "", url)
+                    if (url != "") print url
+                    remaining = substr(remaining, start + size)
+                }
+            }
+        '
+}
+
 _choice_pubspec_dependency() {
     local file
     file="$(_argc_util_path_search_parent pubspec.yaml)"
@@ -1841,6 +1519,11 @@ _choice_pubspec_dependency() {
 
 _helper_flutter_device_ids() {
     flutter devices --machine 2>/dev/null | jq -b -r '.[] | "\(.id)\t\(.name)"'
+}
+
+_helper_pub_run_executables() {
+    flutter pub deps --json 2>/dev/null |
+        jq -b -r '(.executables // [])[:200][]'
 }
 # <<< CHOICES
 
