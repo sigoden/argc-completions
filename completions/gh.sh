@@ -18,6 +18,18 @@ fi
 _choice_bridge_cobra() {
     local -a lines=() values=() filtered=()
     local line flag exts
+
+    # Support external subcommands
+    local root="${argc__args[0]##*/}"
+    local sub="${argc__positionals[0]:-}"
+    if [[ ${#argc__positionals[@]} -gt 1 && -n "$sub" && -n "$ARGC_COMPLETIONS_ROOT" ]]; then
+        local script="$ARGC_COMPLETIONS_ROOT/completions/$root-$sub.sh"
+        if [[ -f "$script" ]]; then
+            argc --argc-compgen generic "$script" "$root-$sub" "${argc__positionals[@]:1}"
+            return
+        fi
+    fi
+
     mapfile -t lines < <("${argc__args[0]}" __complete "${argc__args[@]:1}" 2>/dev/null)
     for line in "${lines[@]}"; do
         if [[ "$line" == _activeHelp_\ * ]]; then
