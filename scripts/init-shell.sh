@@ -451,12 +451,12 @@ _posix_path_expr() {
     local shell="$1" os="$2" sep="$3"
     if [[ "$os" == "windows" ]]; then
         if [[ "$shell" == "fish" ]]; then
-            printf "(string join '%s' (cygpath -m \"\$ARGC_COMPLETIONS_ROOT/completions/%s\") (cygpath -m \"\$ARGC_COMPLETIONS_ROOT/completions\"))" "$sep" "$os"
+            printf "(string join '%s' (cygpath -m \"\$ARGC_COMPLETIONS_ROOT/completions/local\") (cygpath -m \"\$ARGC_COMPLETIONS_ROOT/completions/%s\") (cygpath -m \"\$ARGC_COMPLETIONS_ROOT/completions\"))" "$sep" "$os"
         else
-            printf '"$(cygpath -m "$ARGC_COMPLETIONS_ROOT/completions/%s")%s$(cygpath -m "$ARGC_COMPLETIONS_ROOT/completions")"' "$os" "$sep"
+            printf '"$(cygpath -m "$ARGC_COMPLETIONS_ROOT/completions/local")%s$(cygpath -m "$ARGC_COMPLETIONS_ROOT/completions/%s")%s$(cygpath -m "$ARGC_COMPLETIONS_ROOT/completions")"' "$sep" "$os" "$sep"
         fi
     else
-        printf '"$ARGC_COMPLETIONS_ROOT/completions/%s%s$ARGC_COMPLETIONS_ROOT/completions"' "$os" "$sep"
+        printf '"$ARGC_COMPLETIONS_ROOT/completions/local%s$ARGC_COMPLETIONS_ROOT/completions/%s%s$ARGC_COMPLETIONS_ROOT/completions"' "$sep" "$os" "$sep"
     fi
 }
 
@@ -491,7 +491,7 @@ _pwsh_file_expr() {
 _pwsh_path_expr() {
     local os="$1" sep="$2" psep
     psep="$(_os_sep "$TARGET_OS")"
-    printf '"$env:ARGC_COMPLETIONS_ROOT%scompletions%s%s%s$env:ARGC_COMPLETIONS_ROOT%scompletions"' "$psep" "$psep" "$os" "$sep" "$psep"
+    printf '"$env:ARGC_COMPLETIONS_ROOT%scompletions%slocal%s$env:ARGC_COMPLETIONS_ROOT%scompletions%s%s%s$env:ARGC_COMPLETIONS_ROOT%scompletions"' "$psep" "$psep" "$sep" "$psep" "$psep" "$os" "$sep" "$psep"
 }
 
 _nu_root_expr() {
@@ -522,7 +522,7 @@ _nu_file_expr() {
 
 _nu_path_expr() {
     local os="$1" sep="$2"
-    printf "(\$argc_completions_root | path join 'completions' '%s') + '%s' + (\$argc_completions_root | path join 'completions')" "$os" "$sep"
+    printf "(\$argc_completions_root | path join 'completions' 'local') + '%s' + (\$argc_completions_root | path join 'completions' '%s') + '%s' + (\$argc_completions_root | path join 'completions')" "$sep" "$os" "$sep"
 }
 
 # --- helpers ---------------------------------------------------------------
